@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
 import { sample_conntrack_flow, prune_conntrack_flows } from './conntrack-accounting.uc';
+import { read_pol2_audit, read_fe_flow_totals, rtl9617c_wan_dev_set } from './rtl9617c_hw.uc';
 import { discover_wans, sample_wan_counters, read_wan_device_counters } from './wan.uc';
 import { query_wireless } from './wifi.uc';
 import { canon_ip } from './iputil.uc';
@@ -268,6 +269,8 @@ let hw_wifi_sta_ifaces = [];
 let hw_wifi_prev = {};
 let hw_port_credited = {};
 let hw_stall_cnt = {};
+let rtl_hw_prev_pol2 = null;
+let rtl_hw_prev_fe = null;
 let acct_ledger = {};
 let book_ledger_delta = null;
 
@@ -1396,9 +1399,34 @@ while (running) {
 		}
 		wan_rates = next_rates;
 
+		// RTL9617C POL2 hardware MIB: exact aggregate UL/DL counters matching the
+		// hardware behavior audit page, unaffected by PE hardware flow offload.
+		let pol2_sample = null;
+		if (mono != null) {
+			let pol2 = read_pol2_audit();
+			if (pol2 && rtl_hw_prev_pol2) {
+				let pdt = mono - rtl_hw_prev_pol2.mono;
+				let pdrx = pol2.dl_bytes - rtl_hw_prev_pol2.dl_bytes;
+				let pdtx = pol2.ul_bytes - rtl_hw_prev_pol2.ul_bytes;
+				let max_pdt = interval * 5 > 30 ? interval * 5 : 30;
+				if (pdt > 0 && pdt <= max_pdt && pdrx >= 0 && pdtx >= 0)
+					pol2_sample = {
+						rx: int(pdrx / pdt + 0.5), tx: int(pdtx / pdt + 0.5),
+						drx: pdrx, dtx: pdtx
+					};
+			}
+			rtl_hw_prev_pol2 = pol2 ? {
+				dl_bytes: pol2.dl_bytes, ul_bytes: pol2.ul_bytes, mono: mono
+			} : null;
+		}
+
 		if (res.has_sample) {
-			wan_latest = { time: now, rx: res.total_rx_rate, tx: res.total_tx_rate };
-			push(wan_samples, [now, res.total_rx_rate, res.total_tx_rate]);
+			let tot_rx_rate = pol2_sample ? pol2_sample.rx : res.total_rx_rate;
+			let tot_tx_rate = pol2_sample ? pol2_sample.tx : res.total_tx_rate;
+			let tot_drx = pol2_sample ? pol2_sample.drx : res.total_drx;
+			let tot_dtx = pol2_sample ? pol2_sample.dtx : res.total_dtx;
+			wan_latest = { time: now, rx: tot_rx_rate, tx: tot_tx_rate };
+			push(wan_samples, [now, tot_rx_rate, tot_tx_rate]);
 
 			// Accumulate whole-home WAN hourly & daily totals
 			let lt_now = localtime(now);
@@ -1408,12 +1436,12 @@ while (running) {
 				wan_hourly = empty_hourly();
 			}
 			let hr = lt_now.hour ?? 0;
-			if (hr >= 0 && hr < 24 && (res.total_drx > 0 || res.total_dtx > 0)) {
-				wan_hourly[hr][0] += res.total_drx;
-				wan_hourly[hr][1] += res.total_dtx;
+			if (hr >= 0 && hr < 24 && (tot_drx > 0 || tot_dtx > 0)) {
+				wan_hourly[hr][0] += tot_drx;
+				wan_hourly[hr][1] += tot_dtx;
 				let wd = wan_days[cur_day] ?? [0, 0];
-				wd[0] += res.total_drx;
-				wd[1] += res.total_dtx;
+				wd[0] += tot_drx;
+				wd[1] += tot_dtx;
 				wan_days[cur_day] = wd;
 				daily_dirty = true;
 			}
@@ -1438,6 +1466,49 @@ while (running) {
 	}
 
 	// 3. Per-device accounting rate, known-client roster & daily stats
+	// RTL9617C FE hardware flow bytes are authoritative under PE offload.
+	let today_k = date_key(now);
+	let need_daily_write = false;
+	let rtl_hw_fe = read_fe_flow_totals(rtl9617c_wan_dev_set(wan_info));
+	if (rtl_hw_fe && mono != null) {
+		accounting_source = 'rtl9617c_hw';
+		ct_live_ready = false;
+		let hw_totals = rtl_hw_fe.totals;
+		let day_changed = false;
+		if (!daily_days[today_k])
+			daily_days[today_k] = {};
+		if (rtl_hw_prev_fe && prev_totals_mono != null) {
+			let dt_dev = mono - rtl_hw_prev_fe.mono;
+			if (dt_dev >= 1 && dt_dev <= 120) {
+				for (let mac, cur in hw_totals) {
+					let before = rtl_hw_prev_fe.totals[mac] ?? { rx: 0, tx: 0 };
+					let drx = cur.rx - before.rx;
+					let dtx = cur.tx - before.tx;
+					if (drx < 0 || dtx < 0)
+						continue;
+					let rx_rate = int(drx / dt_dev + 0.5);
+					let tx_rate = int(dtx / dt_dev + 0.5);
+					let entry = devices[mac] ?? { rx: null, tx: null, history: [], seen: now };
+					entry.rx = rx_rate;
+					entry.tx = tx_rate;
+					entry.seen = now;
+					push(entry.history, [rx_rate, tx_rate]);
+					while (length(entry.history) > DEVICE_HISTORY_POINTS)
+						shift(entry.history);
+					devices[mac] = entry;
+					if (book_ledger_delta(mac, 'hw', drx, dtx, mono, today_k))
+						day_changed = true;
+				}
+			}
+		}
+		rtl_hw_prev_fe = { totals: hw_totals, mono: mono };
+		device_updated = now;
+		if (day_changed) {
+			daily_dirty = true;
+			need_daily_write = true;
+		}
+	} else {
+		rtl_hw_prev_fe = null;
 	// Probe nlbwmon availability once on start (and re-check every 5 min if absent).
 	if (mono != null && (!nlbw_probe_done || (!nlbw_available && (mono - last_nlbw_check_mono) >= 300))) {
 		last_nlbw_check_mono = mono;
@@ -1495,8 +1566,8 @@ while (running) {
 		} else if (accounting_source == 'conntrack') {
 			totals = clone_ct_totals();
 		}
-		let today_k = date_key(now);
-		let need_daily_write = roster_changed || daily_dirty;
+		today_k = date_key(now);
+		need_daily_write = roster_changed || daily_dirty;
 		if (totals != null) {
 			if (prev_totals != null && prev_totals_mono != null) {
 				let dt_dev = mono - prev_totals_mono;
@@ -1560,8 +1631,9 @@ while (running) {
 			}
 			prev_totals = totals;
 			prev_totals_mono = mono;
+		}
 
-			// Prune stale device entries
+		// Prune stale device entries
 			for (let mac, entry in devices) {
 				if (now - (entry.seen ?? 0) > DEVICE_TTL)
 					delete devices[mac];
