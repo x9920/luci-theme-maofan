@@ -83,7 +83,7 @@ if (!(wp_mode in ['bing', 'local', 'gradient', 'custom']))
 	wp_mode = 'bing';
 
 // Validate update_check
-let upd_val = (req.update_check === false || req.update_check === 0 || req.update_check === '0') ? '0' : '1';
+let upd_val = '0'; // 禁用版本更新检查（fork 定制）
 
 let cfg = cursor();
 let prev_wan = trim('' + (cfg.get('maofan', 'main', 'wan') ?? 'auto'));

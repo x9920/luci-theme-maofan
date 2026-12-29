@@ -1399,6 +1399,7 @@ function mount(root, api) {
 			updCheck,
 			el('span', '', '开启静默版本更新提醒（每 24 小时检查一次）')
 		]);
+		updLabel.style.display = 'none';
 
 		/* Optional GL-VB7200BE 1.47" Screen controls (only visible when V7 172x320 hardware is detected) */
 		var hasScreenFeature = false;
@@ -1772,6 +1773,7 @@ function mount(root, api) {
 
 		var checkUpdBtn = el('button', 'mf-set-link-btn', '检查更新');
 		checkUpdBtn.type = 'button';
+		checkUpdBtn.style.display = 'none';
 		var footMeta = add(el('div', 'mf-set-foot-meta'), [
 			add(el('span', 'mf-set-ver-group'), [ghLink, verMeta]),
 			el('span', 'mf-set-sep', '·'),
@@ -1891,7 +1893,7 @@ function mount(root, api) {
 			brandInput.value = st.brand_title || '';
 			var wm = st.wallpaper_mode || 'bing';
 			wpSelect.value = (wm === 'local' || wm === 'gradient') ? wm : 'bing';
-			updCheck.checked = st.update_check !== false;
+			updCheck.checked = false;
 
 			var sc = st.screen;
 			hasScreenFeature = !!(sc && sc.installed);
@@ -1968,7 +1970,7 @@ function mount(root, api) {
 					temp_layout: tempSelect.value === 'stack' ? 'stack' : 'grid',
 					brand_title: String(brandInput.value || '').trim(),
 					wallpaper_mode: wpSelect.value || 'bing',
-					update_check: !!updCheck.checked
+					update_check: false
 				};
 				if (hasScreenFeature) {
 					payload.screen_enabled = !!scEnableCheck.checked;
