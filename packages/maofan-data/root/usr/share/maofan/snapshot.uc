@@ -1647,7 +1647,9 @@ if (cache_valid && type(cache.devices) == 'object') {
 
 let accounting_available = usage != null;
 let accounting_source = accounting_available ? 'nlbwmon' : 'none';
-if (!accounting_available && cache_valid && cache.accounting_source == 'rtl9617c_hw') {
+// RTL9617C hostpol ledger is authoritative whenever the collector is in
+// hardware mode; do not fall back to nlbwmon even if it is also installed.
+if (cache_valid && cache.accounting_source == 'rtl9617c_hw') {
 	accounting_available = true;
 	accounting_source = 'rtl9617c_hw';
 	nlbw_period = '近 7 天';

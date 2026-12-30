@@ -118,7 +118,7 @@ assert.equal(core.pickActiveWan(null, null, { name: 'wan', up: true }).name, 'wa
 // Dashboard ingestSamples: prefer fresh collector latest_rate over raw counter delta,
 // falling back to raw counter delta when collector is inactive/stale/partial/missing.
 {
-	const dashSrc = fs.readFileSync(new URL('../packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js', import.meta.url), 'utf8');
+	const dashSrc = fs.readFileSync(new URL('../packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard1352.js', import.meta.url), 'utf8');
 	const fnSrc = dashSrc.slice(dashSrc.indexOf('function ingestSamples'), dashSrc.indexOf('function resolveDeviceRates'));
 	const runIngest = new Function('core', `
 		let samples = [], lastWanDevice = null, needHistory = true;

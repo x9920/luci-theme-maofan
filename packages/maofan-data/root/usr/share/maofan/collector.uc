@@ -297,41 +297,23 @@ function is_hw_offload_configured() {
 		if (s.flow_offloading_hw == '1')
 			fw_hw = true;
 	});
-	let ta_has_fp = false, ta_fp = '', ta_fo_hw = false;
+	if (fw_hw)
+		return true;
+	let ta_fp = '';
 	cfg.foreach('turboacc', 'turboacc', (s) => {
-		if (s.fastpath != null && length(trim('' + s.fastpath))) {
-			ta_has_fp = true;
+		if (s.fastpath != null && length(trim('' + s.fastpath)))
 			ta_fp = lc(trim('' + s.fastpath));
-		}
-		if (s.fastpath_fo_hw == '1')
-			ta_fo_hw = true;
 	});
-	// Explicit off switch wins (same order as snapshot.uc collect_features()).
-	if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
+	if (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled')
 		return false;
-	let hnat_hook = lc(trim(fs.readfile('/sys/kernel/debug/hnat/hook_toggle') ?? ''));
-	if (fw_hw || hnat_hook == 'enabled')
-		return true;
-	let mtk_cfg = lc(trim('' + (cfg.get('mtkhnat', 'global', 'enable') ?? cfg.get('mtkhnat', 'global', 'enabled') ?? '')));
-	let mtk_present = !!(fs.access('/sys/module/mtkhnat') || fs.access('/sys/kernel/debug/hnat'));
-	if (hnat_hook != 'disabled') {
-		if (mtk_cfg == '1' && mtk_present)
+	try {
+		if (lc(trim(fs.readfile('/sys/kernel/debug/hnat/hook_toggle') ?? '')) == 'enabled')
 			return true;
-		if (mtk_cfg != '0' && fs.access('/sys/kernel/debug/hnat'))
+	} catch (e) {}
+	try {
+		if (fs.access('/sys/kernel/debug/ppe/bind'))
 			return true;
-	}
-	if (ta_fp == 'hw' || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
-		return true;
-	if (fs.access('/sys/kernel/debug/ppe/bind'))
-		return true;
-	if (fs.access('/sys/kernel/debug/ecm') || fs.access('/sys/module/ecm')) {
-		let nss_uci = lc(trim('' + (cfg.get('nss', 'general', 'enabled') ?? '')));
-		let ecm_v4_stop = trim(fs.readfile('/sys/kernel/debug/ecm/front_end_ipv4_stop') ?? '');
-		let ecm_v6_stop = trim(fs.readfile('/sys/kernel/debug/ecm/front_end_ipv6_stop') ?? '');
-		let ecm_stopped = (ecm_v4_stop == '1' && ecm_v6_stop != '0') || (nss_uci == '0');
-		if (!ecm_stopped)
-			return true;
-	}
+	} catch (e) {}
 	return false;
 }
 
@@ -1385,9 +1367,19 @@ while (running) {
 	let now = time();
 	let mono = read_uptime();
 
-	// RTL9617C hardware offload detection: use hostpol/POL2 hardware MIBs
-	// when hw offload is configured; otherwise fall back to conntrack/nlbwmon.
-	let rtl_hw_cfg = is_hw_offload_configured() || hw_port_offload_on;
+	// RTL9617C hardware offload detection: hostpol/POL1 MIBs are authoritative
+	// only when hardware flow offload (flow_offloading_hw) is actually on.
+	// Software flow offload (flow_offloading=1, flow_offloading_hw=0) updates
+	// nf_conn_acct via NF_FLOWTABLE_COUNTER, so conntrack/nlbwmon is accurate.
+	let rtl_hw_cfg = false;
+	cfg.foreach('firewall', 'defaults', (s) => {
+		if (s.flow_offloading_hw == '1')
+			rtl_hw_cfg = true;
+	});
+	try {
+		if (lc(trim(fs.readfile('/sys/kernel/debug/hnat/hook_toggle') ?? '')) == 'enabled')
+			rtl_hw_cfg = true;
+	} catch (e) {}
 	let use_rtl_hw = !!rtl_hw_cfg && rtl9617c_hw_available();
 	if (rtl_hw_mode != use_rtl_hw) {
 		rtl_hw_mode = use_rtl_hw;

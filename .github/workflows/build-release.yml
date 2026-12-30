@@ -32,7 +32,7 @@ jobs:
           sh -n packages/maofan-data/root/usr/libexec/maofan-upgrade.sh
           sh -n packages/maofan-screen/root/etc/init.d/maofan-screen
           node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js
-          node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
+          node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard1352.js
           node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js
           node --check packages/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js
           node --check packages/luci-theme-maofan/htdocs/luci-static/maofan/theme.js
