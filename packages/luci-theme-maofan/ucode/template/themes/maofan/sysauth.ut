@@ -7,6 +7,7 @@
 
 	const boardinfo = ubus.call('system', 'board') ?? {};
 	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
+	const model = striptags(boardinfo.model ?? '');
 	let custom_brand = uci.get('maofan', 'main', 'brand_title');
 	const brand_title = striptags((type(custom_brand) == 'string' && length(trim(custom_brand))) ? trim(custom_brand) : (version.distname ?? 'OpenWrt'));
 
@@ -83,7 +84,7 @@
 				} catch (e) {}
 			})();
 		</script>
-		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.5-2">
+		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.6-1">
 	</head>
 	<body class="mf-login-body" data-gradient="0">
 		<div class="mf-login-bg" aria-hidden="true">
@@ -105,6 +106,9 @@
 								<img class="mf-login-cat" src="{{ media }}/cat-logo.svg" alt="">
 							</span>
 						</div>
+						{% if (model): %}
+							<div class="mf-login-model">{{ entityencode(model, true) }}</div>
+						{% endif %}
 					</div>
 					<div id="mf-login-mode" class="mf-mode-switch" role="group" aria-label="深浅模式切换">
 						<button type="button" class="mf-mode-btn" data-mode="light" title="浅色模式" aria-label="浅色模式">
@@ -356,6 +360,6 @@
 				}
 			})();
 		</script>
-	<script src=/luci-static/maofan/theme.js?v=1.3.5-2></script>
+	<script src="/luci-static/maofan/theme.js?v=1.3.6-1"></script>
 	</body>
 </html>

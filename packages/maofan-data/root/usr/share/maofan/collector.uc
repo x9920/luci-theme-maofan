@@ -38,6 +38,7 @@ signal('SIGTERM', () => { running = false; });
 signal('SIGINT', () => { running = false; });
 
 const cfg = cursor();
+let configured_rate_device = cfg.get('maofan', 'main', 'rate_device');
 let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun6.gou.fan';
 let auto_nat = (cfg.get('maofan', 'main', 'auto_nat') ?? '1') != '0';
 let wallpaper_mode = lc(trim(cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'));
@@ -268,12 +269,12 @@ let hw_port_mac_to_dev = {};
 let hw_port_prev = {};
 let hw_wifi_sta_ifaces = [];
 let hw_wifi_prev = {};
-let hw_port_credited = {};
-let hw_stall_cnt = {};
 let rtl_hw_prev_pol2 = null;
 let rtl_hw_prev_hostpol = null;
 let rtl_hw_last_reg_mono = 0;
 let rtl_hw_mode = null;
+let hw_port_credited = {};
+let hw_stall_cnt = {};
 let acct_ledger = {};
 let book_ledger_delta = null;
 
@@ -629,7 +630,7 @@ function flush_daily_flash(now_ts) {
 	}
 }
 
-function poll_known_clients(now_ts) {
+function poll_known_clients(now_ts, wan_info) {
 	let lan = ubus_call('network.interface.lan', 'status');
 	let lan_dev = lan.l3_device;
 	lan_self_ip = lan['ipv4-address']?.[0]?.address ?? null;
@@ -649,6 +650,21 @@ function poll_known_clients(now_ts) {
 	for (let mac, v in hints)
 		names[lc(mac)] = v;
 
+	let wan_dev_set = {};
+	if (wan_info?.role != 'lan') {
+		for (let w in (wan_info?.wans ?? [])) {
+			if (type(w?.device) == 'string' && length(w.device))
+				wan_dev_set[w.device] = true;
+			if (type(w?.phys_device) == 'string' && length(w.phys_device))
+				wan_dev_set[w.phys_device] = true;
+		}
+	}
+	let has_relay_proto = false;
+	cfg.foreach('network', 'interface', (s) => {
+		if (lc(trim('' + (s.proto ?? ''))) == 'relay')
+			has_relay_proto = true;
+	});
+
 	let wifi_band = {};
 	let next_link_to_mld = {};
 	let next_wifi_ifaces = [];
@@ -661,11 +677,16 @@ function poll_known_clients(now_ts) {
 		let dev_l = lc(entry.device ?? '');
 		let ssid_l = lc(rinfo.ssid ?? '');
 		let is_master = (mode_l == 'master') && !match(dev_l, /^(apcli|sta|wds)/);
-		if (!is_master)
+		let in_lan_bridge = type(entry.device) == 'string' && length(entry.device) &&
+			(fs.access('/sys/class/net/' + lan_dev + '/brif/' + entry.device) ||
+			 fs.access('/sys/class/net/' + entry.device + '/upper_' + lan_dev));
+		// Allow bridged/WDS/RelayD wireless repeater stations (#106); skip only routed WAN STA uplinks.
+		let is_routed_wan_sta = !is_master && !!wan_dev_set[entry.device] && !in_lan_bridge && !has_relay_proto;
+		if (is_routed_wan_sta)
 			continue;
 		let is_bh = match(ssid_l, /^(bh[-_]|backhaul)/) != null || match(dev_l, /(^|[-_])(bh|backhaul|mesh)/) != null;
 		let band = (rinfo.frequency ?? 0) >= 5900 ? '6 GHz' : ((rinfo.frequency ?? 0) >= 5000 ? '5 GHz' : '2.4 GHz');
-		if (!is_bh && length(assoc) && type(entry.device) == 'string' && !seen_wifi_ifaces[entry.device]) {
+		if (is_master && !is_bh && length(assoc) && type(entry.device) == 'string' && !seen_wifi_ifaces[entry.device]) {
 			seen_wifi_ifaces[entry.device] = true;
 			push(next_wifi_ifaces, entry.device);
 		}
@@ -1289,6 +1310,7 @@ wan_names = map(init_wan_info.wans, w => w.name);
 wan_sig = init_wan_info.signature;
 wan_up_devices = init_wan_info.up_devices;
 let existing = load_existing(time(), init_wan_info);
+let rate_device = existing?.rate_device ?? null;
 if (existing) {
 	wan_device = existing.device;
 	if (type(existing.wan_samples) == 'array') {
@@ -1335,6 +1357,7 @@ function write_history(now, mono, primary_name) {
 		interval: interval,
 		wan: primary_name ?? 'wan',
 		wan_sig: wan_sig,
+		rate_device: rate_device,
 		wans: wan_names,
 		device: wan_device,
 		up_devices: wan_up_devices,
@@ -1369,8 +1392,7 @@ while (running) {
 
 	// RTL9617C hardware offload detection: hostpol/POL1 MIBs are authoritative
 	// only when hardware flow offload (flow_offloading_hw) is actually on.
-	// Software flow offload (flow_offloading=1, flow_offloading_hw=0) updates
-	// nf_conn_acct via NF_FLOWTABLE_COUNTER, so conntrack/nlbwmon is accurate.
+	// Software flow offload updates nf_conn_acct via NF_FLOWTABLE_COUNTER.
 	let rtl_hw_cfg = false;
 	cfg.foreach('firewall', 'defaults', (s) => {
 		if (s.flow_offloading_hw == '1')
@@ -1396,17 +1418,18 @@ while (running) {
 	// 1. Aggregated multi-WAN / bypass LAN counters & rate history
 	let wan_info = discover_wans(cfg, ubus_call);
 	let primary = wan_info.primary;
-	if (wan_sig != null && wan_info.signature != wan_sig) {
+	let ctr = read_wan_device_counters(wan_info, configured_rate_device);
+	if ((wan_sig != null && wan_info.signature != wan_sig) || rate_device != ctr.rate_device) {
 		wan_samples = [];
 		wan_latest = null;
 		prev_wan_counters = {};
 	}
+	rate_device = ctr.rate_device;
 	wan_names = map(wan_info.wans, w => w.name);
 	wan_sig = wan_info.signature;
 	wan_up_devices = wan_info.up_devices;
 	wan_device = primary?.device ?? null;
 
-	let ctr = read_wan_device_counters(wan_info);
 	let cur_devs = ctr.list;
 
 	if (length(cur_devs) && mono != null) {
@@ -1421,7 +1444,6 @@ while (running) {
 			}
 		}
 		wan_rates = next_rates;
-
 
 		// RTL9617C POL2 hardware MIB: exact aggregate UL/DL counters matching the
 		// hardware behavior audit page, unaffected by PE hardware flow offload.
@@ -1449,7 +1471,9 @@ while (running) {
 			} : null;
 		}
 
-		if (res.has_sample) {
+		if (!res.has_sample && !pol2_sample) {
+			wan_latest = null;
+		} else {
 			let tot_rx_rate = pol2_sample ? pol2_sample.rx : res.total_rx_rate;
 			let tot_tx_rate = pol2_sample ? pol2_sample.tx : res.total_tx_rate;
 			let tot_drx = pol2_sample ? pol2_sample.drx : res.total_drx;
@@ -1504,9 +1528,7 @@ while (running) {
 		accounting_source = 'rtl9617c_hw';
 		ct_live_ready = false;
 		if (!length(keys(lan_ip_to_mac)))
-			poll_known_clients(now);
-		// Register counting-only hostpol entries (0 0 = no rate limit, no vmeter)
-		// for newly seen LAN clients, throttled to avoid debugfs write churn.
+			poll_known_clients(now, wan_info);
 		if (rtl_hw_last_reg_mono == 0 || (mono - rtl_hw_last_reg_mono) >= 15) {
 			rtl_hw_last_reg_mono = mono;
 			let macs = keys(devices);
@@ -1516,7 +1538,6 @@ while (running) {
 				ensure_hostpol_counting(macs);
 			} catch (e) {}
 		}
-		// Drain read-clear hardware MIBs into the driver's persistent accumulators.
 		hostpol_sample_mib();
 		let hp = null;
 		try {
@@ -1565,8 +1586,6 @@ while (running) {
 				if (now - (entry.seen ?? 0) > DEVICE_TTL)
 					delete devices[mac];
 			}
-			// Persist the daily ledger to RAM so snapshot/UI can read today's totals.
-			// (The legacy conntrack/nlbwmon branch does this inside its own poll block.)
 			if (need_daily_write)
 				write_daily_ram(now);
 			if (today_k != last_daily_day) {
@@ -1587,7 +1606,7 @@ while (running) {
 		last_nlbw_check_mono = mono;
 		nlbw_probe_done = true;
 		if (!length(keys(lan_ip_to_mac)))
-			poll_known_clients(now);
+			poll_known_clients(now, wan_info);
 		let probe = read_nlbw_totals();
 		if (probe != null) {
 			if (accounting_source != 'nlbwmon') {
@@ -1623,7 +1642,7 @@ while (running) {
 	let eff_dev_interval = (accounting_source == 'conntrack') ? CT_DEVICE_INTERVAL : DEVICE_INTERVAL;
 	if (mono != null && (mono - last_device_poll_mono) >= eff_dev_interval) {
 		last_device_poll_mono = mono;
-		let roster_changed = poll_known_clients(now);
+		let roster_changed = poll_known_clients(now, wan_info);
 		let totals = null;
 		if (nlbw_available) {
 			totals = read_nlbw_totals();
@@ -1639,8 +1658,8 @@ while (running) {
 		} else if (accounting_source == 'conntrack') {
 			totals = clone_ct_totals();
 		}
-		today_k = date_key(now);
-		need_daily_write = roster_changed || daily_dirty;
+		let today_k = date_key(now);
+		let need_daily_write = roster_changed || daily_dirty;
 		if (totals != null) {
 			if (prev_totals != null && prev_totals_mono != null) {
 				let dt_dev = mono - prev_totals_mono;
@@ -1707,12 +1726,12 @@ while (running) {
 		}
 
 		// Prune stale device entries
-			for (let mac, entry in devices) {
-				if (now - (entry.seen ?? 0) > DEVICE_TTL)
-					delete devices[mac];
-			}
+		for (let mac, entry in devices) {
+			if (now - (entry.seen ?? 0) > DEVICE_TTL)
+				delete devices[mac];
 		}
-		if (need_daily_write)
+	}
+	if (need_daily_write)
 			write_daily_ram(now);
 		if (today_k != last_daily_day) {
 			last_daily_day = today_k;
