@@ -872,7 +872,7 @@ function mount(root, api) {
 
 	var css = document.createElement('link');
 	css.rel = 'stylesheet';
-	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-1';
+	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-2';
 	document.head.appendChild(css);
 	root.classList.add('mf-dashboard');
 
@@ -1858,7 +1858,7 @@ function mount(root, api) {
 				var meta = [];
 				if (it.proto) meta.push(formatWanProto(it.proto));
 				meta.push(it.up ? core.tr('在线') : core.tr('未连接'));
-				var suffix = it.name === 'lan' ? core.tr('（旁路由模式 · ') + meta.join(' / ') + '）' : ('（' + meta.join(' / ') + '）');
+				var suffix = it.name === 'lan' ? core.tr('（旁路由模式 · ') + meta.join(' / ') + core.tr('）') : ('（' + meta.join(' / ') + core.tr('）'));
 				addOpt(it.name, it.name + ' ' + suffix);
 			});
 			addOpt('lan', core.tr('lan（强制旁路由模式）'));
@@ -2892,7 +2892,7 @@ function mount(root, api) {
 			ui.toggleMoreBtn.style.display = '';
 			setText(
 				ui.toggleMoreBtn,
-				showAllDevices ? core.tr('收起列表') : (core.tr('展开全部') + (isOfflineTab ? core.tr('离线') : core.tr('在线')) + core.tr('客户端（共 ') + list.length + core.tr(' 台）'))
+				showAllDevices ? core.tr('收起列表') : (core.tr(isOfflineTab ? '展开全部离线客户端（共 ' : '展开全部在线客户端（共 ') + list.length + core.tr(' 台）'))
 			);
 		} else {
 			ui.toggleMoreBtn.style.display = 'none';
@@ -3118,7 +3118,7 @@ function mount(root, api) {
 		var statusWanText;
 		if (isMultiWan) {
 			if (wanSummary.state === 'ok')
-				statusWanText = wanSummary.total === 2 ? core.tr('双 WAN 正常') : (core.tr('多 WAN 正常（') + wanSummary.online + '/' + wanSummary.total + '）');
+				statusWanText = wanSummary.total === 2 ? core.tr('双 WAN 正常') : (core.tr('多 WAN 正常（') + wanSummary.online + '/' + wanSummary.total + core.tr('）'));
 			else if (wanSummary.state === 'partial')
 				statusWanText = core.tr('WAN 部分在线（') + wanSummary.online + '/' + wanSummary.total + ' · ' + wanSummary.offlineNames.join(', ') + core.tr(' 离线）');
 			else
@@ -3389,7 +3389,7 @@ function mount(root, api) {
 		setText(ui.periodBtnMonth, periodLabel);
 		ui.periodBtnMonth.classList.toggle('is-active', trafficPeriodMode === 'period');
 		ui.periodBtnToday.classList.toggle('is-active', trafficPeriodMode === 'today');
-		setText(ui.totalColTh, (trafficPeriodMode === 'today' ? core.tr('今日') : periodLabel) + core.tr('流量'));
+		setText(ui.totalColTh, core.tr((trafficPeriodMode === 'today' ? '今日' : (acc.period || '本月')) + '流量'));
 
 		var totals = acc.totals || {};
 		var todayTotals = acc.today || {};
@@ -3490,7 +3490,7 @@ function mount(root, api) {
 			(!s.accounting || s.accounting.source !== 'rtl9617c_hw');
 		if (hasBypassAccel && !ui.isOffloadDismissed()) {
 			var accelName = offFeat.mode === 'sfe' ? core.tr('SFE 快速转发') : core.tr('硬件流卸载');
-			setText(ui.offloadNoticeText, core.tr('已开启') + accelName + core.tr('，部分加速流量可能绕过内核统计，导致实时速率或单设备流量偏低/偏高。'));
+			setText(ui.offloadNoticeText, core.tr('已开启') + core.sp() + accelName + core.tr('，部分加速流量可能绕过内核统计，导致实时速率或单设备流量偏低/偏高。'));
 			ui.offloadNoticeEl.style.display = '';
 		} else {
 			ui.offloadNoticeEl.style.display = 'none';

@@ -30,7 +30,7 @@
 	}
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.6';
+	var THEME_VER = '1.3.6-2';
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');
@@ -259,15 +259,16 @@
 				return;
 			a.dataset.mfNav = '1';
 			var label = a.textContent.replace(/&darr;|↓/g, '').trim();
+			var shown = EN[label] != null ? EN[label] : label;
 			a.textContent = '';
 			if (li.parentElement === nav) {
 				a.appendChild(createIcon(icons[identifyLabel(a, label)] || icons.generic));
-				if (label)
-					a.setAttribute('title', label);
+				if (shown)
+					a.setAttribute('title', shown);
 			}
 			var text = document.createElement('span');
 			text.className = 'mf-nav-label';
-			text.textContent = label;
+			text.textContent = shown;
 			a.appendChild(text);
 			if (list) {
 				li.classList.add('mf-branch');

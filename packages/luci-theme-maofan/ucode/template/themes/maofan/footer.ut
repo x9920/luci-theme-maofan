@@ -13,8 +13,8 @@
 			</span>
 			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
 		</footer>
-		<script src="{{ media }}/theme.js?v=1.3.6-1"></script>
-		<script>if (window.L && L.env && String(L.env.resource_version || '').indexOf('-maofan-') === -1) L.env.resource_version = (L.env.resource_version || '') + '-maofan-1.3.6';</script>
+		<script src="{{ media }}/theme.js?v=1.3.6-2"></script>
+		<script>if (window.L && L.env && String(L.env.resource_version || '').indexOf('-maofan-') === -1) L.env.resource_version = (L.env.resource_version || '') + '-maofan-1.3.6-2';</script>
 		<script>L.require('menu-maofan')</script>
 		{% endif %}
 	</body>

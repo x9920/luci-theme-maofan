@@ -2391,7 +2391,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 		if (editOpen && currentData) {
 			var c = currentData.client;
 			editNameInput.value = c.custom_name || '';
-			editNameInput.placeholder = core.tr('输入名称（留空恢复：') + (c.hostname || c.mac) + '）';
+			editNameInput.placeholder = core.tr('输入名称（留空恢复：') + (c.hostname || c.mac) + core.tr('）');
 			editAccessSelect.value = c.custom_access || 'auto';
 			selectedIcon = c.icon || 'auto';
 			updateIconPickerSelection();
@@ -2711,10 +2711,10 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 			lastDailySig = null;
 			drRateBar.style.display = '';
 			drChartWrap.replaceChildren(createMiniAreaChart(item.history));
-			var pLabel = item.periodLabel || core.tr('本月');
-			setText(drTotLabel1, pLabel + core.tr('下载'));
-			setText(drTotLabel2, pLabel + core.tr('上传'));
-			setText(drTotLabel3, pLabel + core.tr('总计'));
+			var pLabel = core.tr(item.periodLabel || '本月');
+			setText(drTotLabel1, pLabel + core.sp() + core.tr('下载'));
+			setText(drTotLabel2, pLabel + core.sp() + core.tr('上传'));
+			setText(drTotLabel3, pLabel + core.sp() + core.tr('总计'));
 			setText(drTotDown, item.t ? core.bytes(item.t.rx) : '—');
 			setText(drTotUp, item.t ? core.bytes(item.t.tx) : '—');
 			setText(drTotAll, item.t ? core.bytes(item.t.rx + item.t.tx) : '—');
