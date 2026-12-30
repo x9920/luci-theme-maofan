@@ -21,8 +21,12 @@ function kv_line(s) {
 
 export function read_pol2_audit() {
 	let path = '/sys/kernel/debug/rtl9617c_te/audit';
-	if (!fs.access(path, 'r'))
+	try {
+		if (!fs.access(path, 'r'))
+			return null;
+	} catch (e) {
 		return null;
+	}
 	let raw = null;
 	try {
 		raw = fs.readfile(path) ?? '';
@@ -76,7 +80,7 @@ export function rtl9617c_wan_dev_set(wan_info) {
 export function read_fe_flow_totals(wan_devs) {
 	let files = [];
 	try {
-		files = glob('/sys/kernel/debug/*.ethernet/flows') || [];
+		files = fs.glob('/sys/kernel/debug/*.ethernet/flows') || [];
 	} catch (e) {
 		return null;
 	}
