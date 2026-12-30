@@ -5175,13 +5175,16 @@ html.mf-modal-open body {
 
 /* English UI: align CPU/Memory/Storage/Temperature label & value columns */
 html[lang^="en"] .mf-hw-metric-grid {
-	grid-template-columns: 88px 42px minmax(64px, 1fr) 114px;
+	grid-template-columns: 62px 36px minmax(64px, 1fr) 114px;
+	column-gap: 8px;
 }
 html[lang^="en"] .mf-hw-card.is-temp-stack .mf-hw-metric-grid {
-	grid-template-columns: 88px 48px minmax(64px, 1fr) 114px;
+	grid-template-columns: 62px 42px minmax(64px, 1fr) 114px;
+	column-gap: 8px;
 }
 html[lang^="en"] .mf-hw-temp-grid {
-	grid-template-columns: 88px minmax(0, 1fr);
+	grid-template-columns: 80px minmax(0, 1fr);
+	column-gap: 8px;
 }
 
 /* English UI: keep the three 7-day total labels consistently two lines */
