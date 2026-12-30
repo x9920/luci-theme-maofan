@@ -1746,39 +1746,12 @@ html[data-darkmode="true"] .mf-cm-box.is-pool .mf-cm-bar {
 
 /* Slim single-row device pill strip for List mode */
 .mf-cm-dev-section {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	padding: 6px 14px 2px;
-}
-
-.mf-cm-dev-arrow {
-	flex: none;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 22px;
-	height: 30px;
-	padding: 0;
-	border: 1px solid var(--mf-border);
-	border-radius: 8px;
-	background: var(--mf-card);
-	color: var(--mf-ink);
-	font-size: 18px;
-	line-height: 1;
-	cursor: pointer;
-}
-
-.mf-cm-dev-arrow:disabled {
-	opacity: 0;
-	pointer-events: none;
+	padding: 6px 22px 2px;
 }
 
 .mf-cm-devices {
 	position: relative;
 	display: flex;
-	flex: 1;
-	min-width: 0;
 	align-items: center;
 	gap: 6px;
 	overflow-x: auto;
