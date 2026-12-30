@@ -128,7 +128,7 @@
 						<label class="mf-field-label" for="luci_username">{{ _('Username') }}</label>
 						<div class="mf-input-box">
 							<svg class="mf-input-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>
-							<input id="luci_username" class="mf-input" type="text" name="luci_username" value="{{ entityencode(duser, true) }}" autocomplete="username" placeholder="root" required>
+							<input id="luci_username" class="mf-input" type="text" name="luci_username" autocomplete="username" placeholder="请输入管理用户名" required>
 						</div>
 					</div>
 

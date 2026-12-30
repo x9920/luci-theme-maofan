@@ -1,7 +1,7 @@
 (function() {
 	'use strict';
 
-	var EN = {"查看 MaoFan 主题 GitHub 发布页":"View MaoFan GitHub releases","随机切换背景壁纸":"Random wallpaper rotation","深浅模式切换":"Toggle light/dark mode","深色模式":"Dark mode","显示密码":"Show password","点击换一张壁纸":"Click for another wallpaper","{{ entityencode(brand_title, true) }} · 猫点饭主题":"{{ entityencode(brand_title, true) }} · MaoFan Theme","请输入管理密码":"Enter admin password","自定义壁纸":"Custom wallpaper","浅色模式":"Light mode"," · 点击换一张":" · click for another","路由器管理登录":"Router admin login","隐藏密码":"Hide password","折叠侧边栏":"Collapse sidebar","主题与仪表盘设置":"Theme & dashboard settings","显示或隐藏密码":"Show or hide password","（跟随系统）":"(follow system)","（手动，点":"(manual, click","深色":"Dark","浅色":"Light","恢复跟随系统）":"follow system)","展开侧边栏":"Expand sidebar","退出":"Log out","主页":"Home","猫点饭主题":"MaoFan Theme"};
+	var EN = {"查看 MaoFan 主题 GitHub 发布页":"View MaoFan GitHub releases","随机切换背景壁纸":"Random wallpaper rotation","深浅模式切换":"Toggle light/dark mode","深色模式":"Dark mode","显示密码":"Show password","点击换一张壁纸":"Click for another wallpaper","{{ entityencode(brand_title, true) }} · 猫点饭主题":"{{ entityencode(brand_title, true) }} · MaoFan Theme","请输入管理密码":"Enter admin password","自定义壁纸":"Custom wallpaper","浅色模式":"Light mode"," · 点击换一张":" · click for another","路由器管理登录":"Router admin login","隐藏密码":"Hide password","折叠侧边栏":"Collapse sidebar","主题与仪表盘设置":"Theme & dashboard settings","显示或隐藏密码":"Show or hide password","（跟随系统）":"(follow system)","（手动，点":"(manual, click","深色":"Dark","浅色":"Light","恢复跟随系统）":"follow system)","展开侧边栏":"Expand sidebar","退出":"Log out","主页":"Home","猫点饭主题":"MaoFan Theme","请输入管理用户名":"Enter admin username"};
 	function tr(s) {
 		var lang = document.documentElement.lang || navigator.language || '';
 		if (!/^en([-_]|$)/i.test(lang)) return s;
