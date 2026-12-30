@@ -1776,8 +1776,6 @@ function mount(root, api) {
 		var footMeta = add(el('div', 'mf-set-foot-meta'), [
 			add(el('span', 'mf-set-ver-group'), [ghLink, verMeta]),
 			el('span', 'mf-set-sep', '·'),
-			checkUpdBtn,
-			el('span', 'mf-set-sep', '·'),
 			sponsorLink
 		]);
 

@@ -5190,3 +5190,25 @@ html[lang^="en"] .mf-dr-tot-col .mf-note {
 	margin-left: auto;
 	margin-right: auto;
 }
+
+/* Mobile connections modal: keep device chips scrollable and leave room
+   for the connection table below instead of pushing it off-screen. */
+@media (max-width: 800px) {
+	.mf-cm-dev-section {
+		flex: 0 1 auto;
+		min-height: 0;
+	}
+	.mf-cm-devices {
+		max-height: 148px;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	.mf-cm-table-wrap {
+		flex: 1 1 0;
+		min-height: 120px;
+		overflow: auto;
+	}
+	.mf-modal.mf-cm-modal {
+		max-height: min(88vh, 100dvh - 20px);
+	}
+}
