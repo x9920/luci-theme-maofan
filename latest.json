@@ -8,5 +8,5 @@
     "版本检测指向 x9920 定制分支，不跟随上游更新"
   ],
   "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.6",
-  "install_cmd": "sh -c \"$(curl -fsSL https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
+  "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }

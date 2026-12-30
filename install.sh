@@ -37,7 +37,7 @@ MaoFan（猫点饭）OpenWrt 主题与仪表盘一键安装脚本
 
 选项:
   --version <版本>   安装指定版本（例如 1.1.0，默认自动检测最新版）
-  --mirror <前缀>    指定自定义 GitHub 下载镜像前缀（默认优先走 mao.fan 官方 CDN）
+  --mirror <前缀>    指定自定义 GitHub 下载镜像前缀（默认自动尝试 gh-proxy.com / ghproxy.net 镜像与直连）
   --no-enable        仅安装/升级，不自动切换当前 LuCI 主题
   --uninstall        卸载 MaoFan 三件套并恢复默认主题（不改动网络配置）
   -h, --help         显示帮助信息
@@ -209,12 +209,14 @@ fi
 
 # 解析版本号
 detect_latest_version() {
-	raw="$(fetch_text "$META_URL" 5 || true)"
-	ver="$(printf '%s' "$raw" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
-	if [ -n "$ver" ]; then
-		printf '%s\n' "$ver"
-		return 0
-	fi
+	for meta in "$META_URL" "https://gh-proxy.com/$META_URL" "https://ghproxy.net/$META_URL" "https://fastly.jsdelivr.net/gh/${REPO}@main/latest.json"; do
+		raw="$(fetch_text "$meta" 5 || true)"
+		ver="$(printf '%s' "$raw" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
+		if [ -n "$ver" ]; then
+			printf '%s\n' "$ver"
+			return 0
+		fi
+	done
 	raw="$(fetch_text "$API_URL" 6 || true)"
 	ver="$(printf '%s' "$raw" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
 	if [ -n "$ver" ]; then
@@ -259,6 +261,7 @@ channel_url() {
 			;;
 		maofan)  printf '%s/%s' "$CDN_BASE" "$fname" ;;
 		ghproxy) printf 'https://gh-proxy.com/%s/%s' "$BASE_URL" "$fname" ;;
+		ghproxy2) printf 'https://ghproxy.net/%s/%s' "$BASE_URL" "$fname" ;;
 		direct)  printf '%s/%s' "$BASE_URL" "$fname" ;;
 		*)       return 1 ;;
 	esac
@@ -269,6 +272,7 @@ channel_label() {
 		custom)  printf '%s' "$CUSTOM_MIRROR" ;;
 		maofan)  printf 'mao.fan CDN' ;;
 		ghproxy) printf 'gh-proxy.com 镜像' ;;
+		ghproxy2) printf 'ghproxy.net 镜像' ;;
 		direct)  printf 'GitHub 官方直连' ;;
 		*)       printf '%s' "$1" ;;
 	esac
@@ -278,9 +282,9 @@ download_asset() {
 	fname="$1"
 	dest="$TMP_DIR/$fname"
 	if [ -n "$CUSTOM_MIRROR" ]; then
-		base_order="custom direct ghproxy"
+		base_order="custom ghproxy ghproxy2 direct"
 	else
-		base_order="direct ghproxy"
+		base_order="ghproxy ghproxy2 direct"
 	fi
 	order="$base_order"
 	if [ -n "$PREFERRED_CHANNEL" ]; then
