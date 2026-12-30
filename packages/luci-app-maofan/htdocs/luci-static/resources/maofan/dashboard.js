@@ -2832,7 +2832,7 @@ function mount(root, api) {
 			setText(entry.accessText, accessLabel);
 			entry.accessText.parentNode.title = d.client.signal != null
 				? (rawAccess + core.tr(' · 信号 ') + d.client.signal + ' dBm')
-				: rawAccess;
+				: core.tr(rawAccess);
 
 			entry.downTd.style.display = isOfflineTab ? 'none' : '';
 			entry.upTd.style.display = isOfflineTab ? 'none' : '';
@@ -3377,7 +3377,7 @@ function mount(root, api) {
 
 		// Clients (Online & Offline)
 		var acc = s.accounting || {};
-		var periodLabel = acc.period || core.tr('本月');
+		var periodLabel = core.tr(acc.period || '本月');
 		setText(ui.periodBtnMonth, periodLabel);
 		ui.periodBtnMonth.classList.toggle('is-active', trafficPeriodMode === 'period');
 		ui.periodBtnToday.classList.toggle('is-active', trafficPeriodMode === 'today');

@@ -1327,7 +1327,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				];
 				if (d.bps >= 128)
 					dMeta.push('↓ ' + core.rate(d.rx_bps) + ' / ↑ ' + core.rate(d.tx_bps));
-				renderFocusBar(d.name, dMeta, focusObj);
+				renderFocusBar(core.trName(d.name), dMeta, focusObj);
 			} else if (focusObj.type === 'right' && rightMap[focusObj.id]) {
 				valid = true;
 				var r = rightMap[focusObj.id];
@@ -1362,7 +1362,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 					eMeta.push('↓ ' + core.rate(e.rx_bps) + ' / ↑ ' + core.rate(e.tx_bps));
 				if (e.bytes > 0)
 					eMeta.push(core.tr('累计 ') + core.bytes(e.bytes));
-				renderFocusBar((srcN ? srcN.name : e.source) + ' → ' + (dstN ? dstN.label : e.target), eMeta, focusObj);
+				renderFocusBar(core.trName(srcN ? srcN.name : e.source) + ' → ' + core.trName(dstN ? dstN.label : e.target), eMeta, focusObj);
 			}
 
 			if (!valid) {
@@ -1541,7 +1541,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			ng.appendChild(createInlineIcon(icName, 10, 14, 16));
 
 			var nameTxt = svgNode('text', { x: 32, y: 18, class: 'mf-cg-node-title' });
-			nameTxt.textContent = clipText(d.name, 21);
+			nameTxt.textContent = clipText(core.trName(d.name), 21);
 			ng.appendChild(nameTxt);
 
 			var subParts = isFading
@@ -1744,7 +1744,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 
 				var srcAddr = e.src_ip + (e.src_port != null ? (':' + e.src_port) : '');
 				var srcTd = add(el('td', 'mf-cm-src'), [
-					el('strong', 'mf-cm-dev', e.device_name || e.src_ip),
+					el('strong', 'mf-cm-dev', core.trName(e.device_name || e.src_ip)),
 					el('span', 'mf-cm-addr', srcAddr)
 				]);
 
@@ -1780,7 +1780,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	}
 
 	function deviceLabel(device) {
-		return device.is_remote ? core.tr('远程 ') + device.name : device.name;
+		return device.is_remote ? core.tr('远程 ') + core.trName(device.name) : core.trName(device.name);
 	}
 
 	function setChipActive(button, active) {
@@ -2727,7 +2727,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 		var icKey = c.icon || helpers.guessIcon(c.name);
 		bigIconBox.replaceChildren(helpers.icon(icKey, 'mf-dr-big-svg'));
 
-		setText(nameEl, c.name);
+		setText(nameEl, core.trName(c.name));
 		var isOffline = c.online === false || c.state === 'OFFLINE';
 		var isReachable = !isOffline && (c.state === 'REACHABLE' || c.state === 'DELAY' || c.state === 'PROBE');
 		statusBadge.className = 'mf-badge-sm ' + (isOffline ? 'muted' : (isReachable ? 'ok' : 'muted'));

@@ -713,6 +713,7 @@ html[data-darkmode="true"] .mf-dashboard {
 }
 
 .mf-seg-btn {
+	white-space: nowrap;
 	border: 0;
 	background: transparent;
 	color: var(--mf-muted);
@@ -2040,6 +2041,8 @@ html[data-darkmode="true"] .mf-cm-box.is-pool .mf-cm-bar {
 	left: 0;
 	z-index: 30;
 	min-width: 316px;
+	width: max-content;
+	max-width: min(92vw, 520px);
 	padding: 12px 14px 10px;
 	border-radius: 14px;
 	border: 1px solid var(--mf-border);
@@ -2069,7 +2072,8 @@ html[data-darkmode="true"] .mf-cm-filter-menu {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	flex-wrap: wrap;
+	gap: 8px 12px;
 }
 
 .mf-cm-pop-label {
@@ -5161,4 +5165,10 @@ html.mf-modal-open body {
 	.mf-row-bottom {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+/* English labels are longer than Chinese: prevent wrapping/clipping in compact UI */
+.mf-kpi-title, .mf-hw-label, .mf-cm-pop-label, .mf-temp-k, .mf-feat-k,
+.mf-set-link-btn, .mf-pill, .mf-badge, .mf-badge-sm {
+	white-space: nowrap;
 }
