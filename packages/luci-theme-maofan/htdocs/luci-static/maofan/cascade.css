@@ -1824,6 +1824,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	ul.tabs,
 	ul.cbi-tabmenu {
 		display: flex;
+		flex-wrap: wrap;
 		width: 100%;
 		box-sizing: border-box;
 		padding: 3px;
@@ -1850,48 +1851,10 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	}
 }
 
-@media (max-width: 640px) {
-	html,
-	body {
-		overflow-x: hidden;
-		max-width: 100%;
-	}
-	#maincontent.container {
-		max-width: 100%;
-		overflow-x: hidden;
-		box-sizing: border-box;
-	}
-	.cbi-value {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 6px;
-	}
-	.cbi-value label.cbi-value-title {
-		flex: none;
-		width: 100%;
-		text-align: left;
-		padding-top: 0;
-	}
-	.cbi-value > .cbi-value-field {
-		margin-left: 0;
-		width: 100%;
-	}
-	.cbi-value > .cbi-value-field input[type="text"],
-	.cbi-value > .cbi-value-field input[type="password"],
-	.cbi-value > .cbi-value-field input[type="number"],
-	.cbi-value > .cbi-value-field input[type="search"],
-	.cbi-value > .cbi-value-field select,
-	.cbi-value > .cbi-value-field .cbi-select,
-	.cbi-value > .cbi-value-field .cbi-dropdown:not(.btn):not(.cbi-button) {
-		width: 100%;
-	}
-	.modal {
-		width: calc(100vw - 20px);
-		max-width: calc(100vw - 20px);
-		padding: 14px 16px;
-		border-radius: 14px;
-	}
-
+/* Custom fork: extend native LuCI mobile card layout up to 1024px so
+   large phones / landscape phones (641-1024px) render Status, System,
+   Network, Services, VPN pages cleanly instead of desktop multi-column chaos. */
+@media (max-width: 1024px) {
 	/* #109: Mobile responsive native LuCI tables (ported from upstream bootstrap mobile.css)
 	 * Keeps Wireless, Interfaces, Packages, Firewall & AssocList readable without horizontal zoom-out */
 	#maincontent .table {
@@ -2063,6 +2026,86 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		flex: 1 1 100%;
 		text-align: left;
 	}
+
+	ul.tabs,
+	ul.cbi-tabmenu {
+		flex-wrap: wrap;
+	}
+	.cbi-value {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.cbi-value label.cbi-value-title {
+		flex: 0 0 auto;
+		width: auto;
+		min-width: 120px;
+		text-align: left;
+		padding-top: 0;
+	}
+	.cbi-value > .cbi-value-field {
+		margin-left: 0;
+		flex: 1 1 180px;
+		min-width: 0;
+	}
+	.cbi-section {
+		padding: 12px;
+	}
+	#maincontent h2 {
+		font-size: 18px;
+	}
+	.cbi-page-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 8px;
+	}
+	.cbi-page-actions > * {
+		margin-left: 0;
+	}
+}
+
+@media (max-width: 640px) {
+	html,
+	body {
+		overflow-x: hidden;
+		max-width: 100%;
+	}
+	#maincontent.container {
+		max-width: 100%;
+		overflow-x: hidden;
+		box-sizing: border-box;
+	}
+	.cbi-value {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 6px;
+	}
+	.cbi-value label.cbi-value-title {
+		flex: none;
+		width: 100%;
+		text-align: left;
+		padding-top: 0;
+	}
+	.cbi-value > .cbi-value-field {
+		margin-left: 0;
+		width: 100%;
+	}
+	.cbi-value > .cbi-value-field input[type="text"],
+	.cbi-value > .cbi-value-field input[type="password"],
+	.cbi-value > .cbi-value-field input[type="number"],
+	.cbi-value > .cbi-value-field input[type="search"],
+	.cbi-value > .cbi-value-field select,
+	.cbi-value > .cbi-value-field .cbi-select,
+	.cbi-value > .cbi-value-field .cbi-dropdown:not(.btn):not(.cbi-button) {
+		width: 100%;
+	}
+	.modal {
+		width: calc(100vw - 20px);
+		max-width: calc(100vw - 20px);
+		padding: 14px 16px;
+		border-radius: 14px;
+	}
+
 	/* Keep mobile footer crisp on a single centered line */
 	body > footer {
 		align-items: center;
