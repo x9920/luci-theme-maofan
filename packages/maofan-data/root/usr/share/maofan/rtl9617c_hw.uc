@@ -23,7 +23,12 @@ export function read_pol2_audit() {
 	let path = '/sys/kernel/debug/rtl9617c_te/audit';
 	if (!fs.access(path, 'r'))
 		return null;
-	let raw = fs.readfile(path) ?? '';
+	let raw = null;
+	try {
+		raw = fs.readfile(path) ?? '';
+	} catch (e) {
+		return null;
+	}
 	if (!length(trim(raw)))
 		return null;
 	let out = {
@@ -69,14 +74,24 @@ export function rtl9617c_wan_dev_set(wan_info) {
 // bytes (WAN -> LAN) and tx = upload bytes (LAN -> WAN).
 // For WAN->LAN flows the client MAC is dst; for LAN->WAN flows it is hsrc.
 export function read_fe_flow_totals(wan_devs) {
-	let files = glob('/sys/kernel/debug/*.ethernet/flows') || [];
+	let files = [];
+	try {
+		files = glob('/sys/kernel/debug/*.ethernet/flows') || [];
+	} catch (e) {
+		return null;
+	}
 	if (!length(files))
 		return null;
 	let wan = wan_devs ?? {};
 	let totals = {};
 	let seen = false;
 	for (let f in files) {
-		let raw = fs.readfile(f) ?? '';
+		let raw = null;
+		try {
+			raw = fs.readfile(f) ?? '';
+		} catch (e) {
+			continue;
+		}
 		for (let line in split(raw, '\n')) {
 			let s = trim(line);
 			if (s == '')

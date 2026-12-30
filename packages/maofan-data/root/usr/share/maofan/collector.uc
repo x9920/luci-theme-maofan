@@ -1403,7 +1403,12 @@ while (running) {
 		// hardware behavior audit page, unaffected by PE hardware flow offload.
 		let pol2_sample = null;
 		if (mono != null) {
-			let pol2 = read_pol2_audit();
+			let pol2 = null;
+			try {
+				pol2 = read_pol2_audit();
+			} catch (e) {
+				pol2 = null;
+			}
 			if (pol2 && rtl_hw_prev_pol2) {
 				let pdt = mono - rtl_hw_prev_pol2.mono;
 				let pdrx = pol2.dl_bytes - rtl_hw_prev_pol2.dl_bytes;
@@ -1469,7 +1474,12 @@ while (running) {
 	// RTL9617C FE hardware flow bytes are authoritative under PE offload.
 	let today_k = date_key(now);
 	let need_daily_write = false;
-	let rtl_hw_fe = read_fe_flow_totals(rtl9617c_wan_dev_set(wan_info));
+	let rtl_hw_fe = null;
+	try {
+		rtl_hw_fe = read_fe_flow_totals(rtl9617c_wan_dev_set(wan_info));
+	} catch (e) {
+		rtl_hw_fe = null;
+	}
 	if (rtl_hw_fe && mono != null) {
 		accounting_source = 'rtl9617c_hw';
 		ct_live_ready = false;
