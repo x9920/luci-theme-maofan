@@ -102,9 +102,9 @@ function read_debugfs_mode(dev) {
 	return m ? m[1] : null;
 }
 
-// RTL9617C native driver: pon-status JSON + debugfs optical/state.
-// Returns a ponctl-compatible partial structure, or null when unavailable.
-function read_rtl9617c_status() {
+// RTL9617C native PON driver (#107): pon-status JSON + debugfs optical/state/ploam.
+// Returns a ponctl-compatible structure, or null when unavailable (zero overhead on other devices).
+function read_rtl9617c_status(pon_dev) {
 	let optical = fs.readfile('/sys/kernel/debug/rtl9617c-pon/optical') ?? '';
 	let state = fs.readfile('/sys/kernel/debug/rtl9617c-pon/state') ?? '';
 	let ploam = fs.readfile('/sys/kernel/debug/rtl9617c-pon/ploam') ?? '';
@@ -119,7 +119,7 @@ function read_rtl9617c_status() {
 		}
 	}
 
-	let g = function (m) { return m ? m[1] : null; };
+	let g = function(m) { return m ? m[1] : null; };
 	let m_mode = g(match(optical, /mode=([A-Za-z0-9_.:-]+)/)) ?? g(match(state, /mode=([A-Za-z0-9_.:-]+)/));
 	let m_rx_los = g(match(optical, /rx_los=([A-Za-z0-9_.:-]+)/));
 	let m_absent = g(match(optical, /module_absent=([A-Za-z0-9_.:-]+)/));
@@ -130,7 +130,7 @@ function read_rtl9617c_status() {
 	let tx_raw = g(match(optical, /tx_power_raw=([0-9]+)/));
 	let rx_raw = g(match(optical, /rx_power_raw=([0-9]+)/));
 
-	let carrier = trim(fs.readfile('/sys/class/net/pon0/carrier') ?? '') == '1';
+	let carrier = trim(fs.readfile('/sys/class/net/' + (pon_dev || 'pon0') + '/carrier') ?? '') == '1';
 	let optical_ok = carrier && m_rx_los == '0' && m_absent == '0';
 
 	let ploam_state = ps?.summary?.ploam_state ?? g(match(ploam, /activation=([A-Za-z0-9_.:-]+)/));
@@ -141,7 +141,7 @@ function read_rtl9617c_status() {
 	let registered = (ploam_state == 'O5' || hw_state == '3' || hw_state == '5') &&
 		(omcc == null || omcc == 1 || omci_up);
 
-	let to_num = function (s) {
+	let to_num = function(s) {
 		return (s == null || !match(s, /^-?[0-9]+$/)) ? null : int(s);
 	};
 
@@ -209,7 +209,7 @@ function collect_pon_status(now, self_pid) {
 		}
 	}
 
-	let data = read_rtl9617c_status();
+	let data = read_rtl9617c_status(pon_dev);
 	let bin = data ? null : find_ponctl_bin();
 	let is_zte = bin && index(bin, 'zte-ponctl') >= 0;
 	if (bin) {
