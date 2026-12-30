@@ -1,7 +1,7 @@
 (function() {
 	'use strict';
 
-	var EN = {"查看 MaoFan 主题 GitHub 发布页":"View MaoFan GitHub releases","随机切换背景壁纸":"Random wallpaper rotation","深浅模式切换":"Toggle light/dark mode","深色模式":"Dark mode","显示密码":"Show password","点击换一张壁纸":"Click for another wallpaper","{{ entityencode(brand_title, true) }} · 猫点饭主题":"{{ entityencode(brand_title, true) }} · MaoFan Theme","自定义壁纸":"Custom wallpaper","浅色模式":"Light mode"," · 点击换一张":" · click for another","路由器管理登录":"Router admin login","隐藏密码":"Hide password","折叠侧边栏":"Collapse sidebar","主题与仪表盘设置":"Theme & dashboard settings","显示或隐藏密码":"Show or hide password","（跟随系统）":"(follow system)","（手动，点":"(manual, click","深色":"Dark","浅色":"Light","恢复跟随系统）":"follow system)","展开侧边栏":"Expand sidebar","退出":"Log out","主页":"Home","猫点饭主题":"MaoFan Theme","用户名":"Username","密码":"Password","状态":"Status","系统":"System","服务":"Services","网络":"Network","总览":"Overview","ONU":"ONU","NAS":"NAS","iStore":"iStore","防火墙":"Firewall","无线":"Wireless","管理":"Manage","监控":"Monitor","历史记录":"History","系统日志":"System log","软件包":"Packages","启动项":"Startup","计划任务":"Scheduled Tasks","挂载点":"Mount Points","备份/升级":"Backup / Flash Firmware","实时监控":"Realtime Monitor","路由":"Routing","诊断":"Diagnostics","设置":"Settings","菜单":"Menu"};
+	var EN = {"查看 MaoFan 主题 GitHub 发布页":"View MaoFan GitHub releases","随机切换背景壁纸":"Random wallpaper rotation","深浅模式切换":"Toggle light/dark mode","深色模式":"Dark mode","显示密码":"Show password","点击换一张壁纸":"Click for another wallpaper","{{ entityencode(brand_title, true) }} · 猫点饭主题":"{{ entityencode(brand_title, true) }} · MaoFan Theme","自定义壁纸":"Custom wallpaper","浅色模式":"Light mode"," · 点击换一张":" · click for another","路由器管理登录":"Router admin login","隐藏密码":"Hide password","折叠侧边栏":"Collapse sidebar","主题与仪表盘设置":"Theme & dashboard settings","显示或隐藏密码":"Show or hide password","（跟随系统）":"(follow system)","（手动，点":"(manual, click","深色":"Dark","浅色":"Light","恢复跟随系统）":"follow system)","展开侧边栏":"Expand sidebar","退出":"Log out","主页":"Home","猫点饭主题":"MaoFan Theme","用户名":"Username","密码":"Password","菜单":"Menu"};
 	function tr(s) {
 		var lang = document.documentElement.lang || navigator.language || '';
 		if (!/^en([-_]|$)/i.test(lang)) return s;
@@ -29,8 +29,8 @@
 		});
 	}
 
-	// Clear stale LuCI sessionStorage menu cache when theme version or UI language changes
-	var THEME_VER = '1.3.6-' + (document.documentElement.lang || '');
+	// Clear stale LuCI sessionStorage menu cache when theme version changes
+	var THEME_VER = '1.3.6';
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');
@@ -386,15 +386,7 @@
 	// Apply English labels to static template/nav text
 	if (document.readyState !== "loading") applyNavI18n();
 	else document.addEventListener("DOMContentLoaded", applyNavI18n);
-	// LuCI renders its menu asynchronously (slower on mobile); retry and also
-	// re-translate whenever the menu DOM changes (e.g. after opening the mobile menu).
+	// LuCI renders its menu asynchronously; retry after the menu settles.
 	setTimeout(applyNavI18n, 250);
 	setTimeout(applyNavI18n, 900);
-	if (nav) {
-		var i18nTimer = null;
-		new MutationObserver(function() {
-			clearTimeout(i18nTimer);
-			i18nTimer = setTimeout(applyNavI18n, 80);
-		}).observe(nav, { childList: true, subtree: true });
-	}
 })();
