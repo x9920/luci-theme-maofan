@@ -3474,7 +3474,8 @@ function mount(root, api) {
 		ui.emptyClientsEl.style.display = activeList.length ? 'none' : '';
 		ui.nlbwNoticeEl.style.display = (s.accounting && s.accounting.available) ? 'none' : '';
 		var offFeat = (s.features && s.features.offload) || {};
-		var hasBypassAccel = offFeat.mode === 'hw' || offFeat.mode === 'sfe' || !!offFeat.hw_flows;
+		var hasBypassAccel = (offFeat.mode === 'hw' || offFeat.mode === 'sfe' || !!offFeat.hw_flows) &&
+			(!s.accounting || s.accounting.source !== 'rtl9617c_hw');
 		if (hasBypassAccel && !ui.isOffloadDismissed()) {
 			var accelName = offFeat.mode === 'sfe' ? 'SFE 快速转发' : '硬件流卸载';
 			setText(ui.offloadNoticeText, '已开启' + accelName + '，部分加速流量可能绕过内核统计，导致实时速率或单设备流量偏低/偏高。');
