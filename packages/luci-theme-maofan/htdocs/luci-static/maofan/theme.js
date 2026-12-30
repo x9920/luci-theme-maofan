@@ -386,7 +386,15 @@
 	// Apply English labels to static template/nav text
 	if (document.readyState !== "loading") applyNavI18n();
 	else document.addEventListener("DOMContentLoaded", applyNavI18n);
-	// LuCI renders its menu asynchronously; retry after the menu settles.
+	// LuCI renders its menu asynchronously (slower on mobile); retry and also
+	// re-translate whenever the menu DOM changes (e.g. after opening the mobile menu).
 	setTimeout(applyNavI18n, 250);
 	setTimeout(applyNavI18n, 900);
+	if (nav) {
+		var i18nTimer = null;
+		new MutationObserver(function() {
+			clearTimeout(i18nTimer);
+			i18nTimer = setTimeout(applyNavI18n, 80);
+		}).observe(nav, { childList: true, subtree: true });
+	}
 })();
