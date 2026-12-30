@@ -5178,6 +5178,9 @@ html[lang^="en"] .mf-hw-metric-grid {
 	grid-template-columns: 56px 36px minmax(64px, 1fr) 114px;
 	column-gap: 6px;
 }
+html[lang^="en"] .mf-hw-metric-grid .mf-hw-pct {
+	text-align: right;
+}
 html[lang^="en"] .mf-hw-card.is-temp-stack .mf-hw-metric-grid {
 	grid-template-columns: 56px 42px minmax(64px, 1fr) 114px;
 	column-gap: 6px;
@@ -5202,7 +5205,7 @@ html[lang^="en"] .mf-dr-tot-col .mf-note {
 	min-height: 0;
 }
 .mf-cm-devices {
-	max-height: 136px;
+	max-height: 144px; /* exactly 4 rows (4×30 + 3×6 gap + 4 pad) without a scrollbar */
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
 }

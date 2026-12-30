@@ -1,12 +1,13 @@
 {
-  "version": "1.3.6",
-  "date": "2026-12-30",
+  "version": "1.3.7",
+  "date": "2026-12-31",
   "notes": [
-    "RTL9617C hostpol 硬件加速精确流量统计（开/关硬件加速双模式）",
-    "完整中英双语界面（登录页/导航/主页/连接监控）",
-    "通知栏连接监控设备栏四行限高可滚动",
-    "版本检测指向 x9920 定制分支，不跟随上游更新"
+    "英文界面：Router status 百分比按右缘对齐、标签列收紧",
+    "连接监控：桌面设备栏默认 4 行无滚动条；手机端设备栏 2 行（78px）",
+    "手机端顶部导航栏滚动固定显示",
+    "新接入设备约 15 秒内自动注册 hostpol 硬件流量计数",
+    "手机菜单按钮英文 Menu；登录页用户名留空、用户名/密码中英提示"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.6",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.7",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }
