@@ -77,7 +77,7 @@
 	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
 		{% if (!blank_page): %}
 		<header>
-			<a class="brand mf-brand-wordmark" href="{{ dispatcher.build_url('admin/dashboard') }}" title="{{ entityencode(brand_title, true) }} · 猫点饭主题">
+			<a class="brand mf-brand-wordmark" href="{{ dispatcher.build_url('admin/dashboard') }}" title="{{ entityencode(brand_title, true) }} · {% if (match(dispatcher.lang ?? '', /^en/)): %}MaoFan Theme{% else: %}猫点饭主题{% endif %}">
 				<span class="mf-brand-wrap">
 					<span class="mf-brand-name">{{ entityencode(brand_title, true) }}</span>
 					<span class="mf-brand-pill" aria-hidden="true">
