@@ -1749,28 +1749,15 @@ html[data-darkmode="true"] .mf-cm-box.is-pool .mf-cm-bar {
 	padding: 6px 22px 2px;
 }
 
+/* Wrap all device chips onto multiple rows so every client is visible and
+   selectable without relying on horizontal scrolling (mouse wheel / touch). */
 .mf-cm-devices {
 	position: relative;
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
-	overflow-x: auto;
 	padding: 0 1px 4px;
-	scrollbar-width: none;
-	-webkit-mask-image: linear-gradient(to right, var(--mf-dev-left, #000), #000 18px, #000 calc(100% - 18px), var(--mf-dev-right, #000));
-	mask-image: linear-gradient(to right, var(--mf-dev-left, #000), #000 18px, #000 calc(100% - 18px), var(--mf-dev-right, #000));
-}
-
-.mf-cm-devices::-webkit-scrollbar {
-	display: none;
-}
-
-.mf-cm-devices.can-scroll-left {
-	--mf-dev-left: transparent;
-}
-
-.mf-cm-devices.can-scroll-right {
-	--mf-dev-right: transparent;
 }
 
 .mf-cm-chip {

@@ -3,6 +3,7 @@
 'require rpc';
 'require ui';
 'require maofan.dashboard as dashboard';
+'require maofan.core as core';
 
 var snapshot = rpc.declare({
 	object: 'maofan',
@@ -204,8 +205,8 @@ return view.extend({
 			nat: nat,
 			reboot: function() {
 				return new Promise(function(resolve, reject) {
-					ui.showModal('重启路由器', [
-						E('p', {}, '重启期间网络会暂时断开，确定继续吗？'),
+					ui.showModal(core.tr('重启路由器'), [
+						E('p', {}, core.tr('重启期间网络会暂时断开，确定继续吗？')),
 						E('div', { 'class': 'right' }, [
 							E('button', {
 								'class': 'btn',
@@ -213,7 +214,7 @@ return view.extend({
 									ui.hideModal();
 									resolve(false);
 								}
-							}, '取消'),
+							}, core.tr('取消')),
 							E('button', {
 								'class': 'btn cbi-button-negative',
 								'click': function() {
@@ -223,7 +224,7 @@ return view.extend({
 										resolve(true);
 									}, reject);
 								}
-							}, '确定重启')
+							}, core.tr('确定重启'))
 						])
 					]);
 				});

@@ -1,6 +1,27 @@
 (function() {
 	'use strict';
 
+	var EN = {"展开侧边栏":"Expand sidebar","恢复跟随系统）":"follow system)","折叠侧边栏":"Collapse sidebar","浅色":"Light","浅色模式":"Light mode","深色":"Dark","深色模式":"Dark mode","退出":"Log out","（手动，点":"(manual, click","（跟随系统）":"(follow system)","主页":"Home","猫点饭主题":"MaoFan Theme","深浅模式切换":"Toggle light/dark mode","显示或隐藏密码":"Show or hide password","点击换一张壁纸":"Click for another wallpaper","路由器管理登录":"Router admin login","{{ entityencode(brand_title, true) }} · 猫点饭主题":"{{ entityencode(brand_title, true) }} · MaoFan Theme","显示密码":"Show password","请输入管理密码":"Enter admin password","查看 MaoFan 主题 GitHub 发布页":"View MaoFan GitHub releases","隐藏密码":"Hide password"," · 点击换一张":" · click for another","主题与仪表盘设置":"Theme & dashboard settings","随机切换背景壁纸":"Random wallpaper rotation","自定义壁纸":"Custom wallpaper"};
+	function tr(s) {
+		var lang = document.documentElement.lang || navigator.language || '';
+		if (!/^en([-_]|$)/i.test(lang)) return s;
+		return EN[s] != null ? EN[s] : s;
+	}
+	function applyNavI18n() {
+		var lang = document.documentElement.lang || navigator.language || '';
+		if (!/^en([-_]|$)/i.test(lang)) return;
+		document.querySelectorAll('a,button,span,title,label,div,p').forEach(function(n) {
+			if (n.childNodes.length === 1 && n.childNodes[0].nodeType === 3 && EN[n.textContent.trim()])
+				n.textContent = EN[n.textContent.trim()];
+		});
+		document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(n) {
+			['placeholder', 'title', 'aria-label'].forEach(function(a) {
+				var v = n.getAttribute(a);
+				if (v && EN[v.trim()]) n.setAttribute(a, EN[v.trim()]);
+			});
+		});
+	}
+
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
 	var THEME_VER = '1.3.5';
 	try {
@@ -54,9 +75,9 @@
 		}
 		var sysIsDark = getSysDark();
 		if (curMode === 'auto') {
-			modeWrap.title = (isDark ? '深色模式' : '浅色模式') + '（跟随系统）';
+			modeWrap.title = (isDark ? tr('深色模式') : tr('浅色模式')) + tr('（跟随系统）');
 		} else {
-			modeWrap.title = (isDark ? '深色模式' : '浅色模式') + '（手动，点' + (sysIsDark ? '深色' : '浅色') + '恢复跟随系统）';
+			modeWrap.title = (isDark ? tr('深色模式') : tr('浅色模式')) + tr('（手动，点') + (sysIsDark ? tr('深色') : tr('浅色')) + tr('恢复跟随系统）');
 		}
 	}
 
@@ -94,7 +115,7 @@
 			root.removeAttribute('data-sidebar');
 		if (collapseBtn) {
 			collapseBtn.setAttribute('aria-expanded', String(!collapsed));
-			collapseBtn.title = collapsed ? '展开侧边栏' : '折叠侧边栏';
+			collapseBtn.title = collapsed ? tr('展开侧边栏') : tr('折叠侧边栏');
 			collapseBtn.setAttribute('aria-label', collapseBtn.title);
 		}
 	}
@@ -191,7 +212,7 @@
 	function identify(a) {
 		var href = a.getAttribute('href') || '';
 		var label = a.textContent.trim();
-		if (label === '退出' || /logout/.test(href))
+		if (label === tr('退出') || /logout/.test(href))
 			return 'logout';
 		if (/maofan|dashboard/.test(href))
 			return 'home';
@@ -352,4 +373,8 @@
 
 	decorate();
 	new MutationObserver(decorate).observe(nav, { childList: true, subtree: true });
+
+	// Apply English labels to static template/nav text
+	if (document.readyState !== "loading") applyNavI18n();
+	else document.addEventListener("DOMContentLoaded", applyNavI18n);
 })();
