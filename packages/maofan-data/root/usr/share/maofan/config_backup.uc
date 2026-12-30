@@ -204,10 +204,8 @@ if (action == 'import') {
 			if (st.wallpaper_mode != prev_wp) need_collector_restart = true;
 			updated_settings = true;
 		}
-		if (type(st.update_check) == 'bool') {
-			cfg.set('maofan', 'main', 'update_check', st.update_check ? '1' : '0');
-			updated_settings = true;
-		}
+		// Custom fork: always keep update_check disabled when restoring a backup.
+		cfg.set('maofan', 'main', 'update_check', '0');
 	}
 
 	if (type(data.devices) == 'array') {

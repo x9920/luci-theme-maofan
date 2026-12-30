@@ -1791,6 +1791,7 @@ function mount(root, api) {
 		]);
 
 		checkUpdBtn.onclick = async function() {
+			return;
 			if (checkUpdBtn.disabled)
 				return;
 			checkUpdBtn.disabled = true;
@@ -2025,6 +2026,9 @@ function mount(root, api) {
 	}
 
 	function applyUpdateInfo(info) {
+		// Custom fork: version update checks permanently disabled.
+		if (ui && ui.updatePill) ui.updatePill.style.display = 'none';
+		return;
 		if (!info || !ui || !ui.updatePill)
 			return;
 		if (core.compareVersion(info.version, VERSION) <= 0) {
@@ -2043,6 +2047,8 @@ function mount(root, api) {
 	}
 
 	function fetchUpdateInfo(url) {
+		// Custom fork: never contact the upstream update feed.
+		return Promise.reject(Error('Update check disabled'));
 		if (typeof fetch !== 'function' || !/^https?:\/\//i.test(String(url || '').trim()))
 			return Promise.reject(Error(core.tr('无法请求更新源')));
 		var cleanUrl = String(url).trim();
@@ -2073,6 +2079,8 @@ function mount(root, api) {
 	}
 
 	function maybeCheckUpdate(cfgObj) {
+		// Custom fork: silent update reminder permanently disabled.
+		return;
 		if (updateChecked || !cfgObj || cfgObj.enabled === false || !cfgObj.url)
 			return;
 		updateChecked = true;
