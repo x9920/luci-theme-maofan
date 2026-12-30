@@ -259,7 +259,8 @@
 				return;
 			a.dataset.mfNav = '1';
 			var label = a.textContent.replace(/&darr;|↓/g, '').trim();
-			var shown = EN[label] != null ? EN[label] : label;
+			var isEn = /^en([-_]|$)/i.test(document.documentElement.lang || navigator.language || '');
+			var shown = (isEn && EN[label] != null) ? EN[label] : label;
 			a.textContent = '';
 			if (li.parentElement === nav) {
 				a.appendChild(createIcon(icons[identifyLabel(a, label)] || icons.generic));
