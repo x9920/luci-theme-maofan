@@ -514,7 +514,15 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	var devChipsWrap = el('div', 'mf-cm-devices');
 	devChipsWrap.setAttribute('role', 'group');
 	devChipsWrap.setAttribute('aria-label', '按终端筛选连接');
-	var devSection = add(el('div', 'mf-cm-dev-section'), [devChipsWrap]);
+	var devScrollLeft = el('button', 'mf-cm-dev-arrow mf-cm-dev-arrow-left', '\u2039');
+	devScrollLeft.type = 'button';
+	devScrollLeft.setAttribute('aria-label', '向左滚动终端列表');
+	var devScrollRight = el('button', 'mf-cm-dev-arrow mf-cm-dev-arrow-right', '\u203a');
+	devScrollRight.type = 'button';
+	devScrollRight.setAttribute('aria-label', '向右滚动终端列表');
+	devScrollLeft.onclick = function() { devChipsWrap.scrollBy({ left: -260, behavior: 'smooth' }); };
+	devScrollRight.onclick = function() { devChipsWrap.scrollBy({ left: 260, behavior: 'smooth' }); };
+	var devSection = add(el('div', 'mf-cm-dev-section'), [devScrollLeft, devChipsWrap, devScrollRight]);
 	var allDeviceCount = el('strong', 'mf-cm-chip-cnt');
 	var allChip = add(el('button', 'mf-cm-chip'), [
 		helpers.icon('devices', 'mf-cm-chip-ico'),
@@ -538,8 +546,18 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		var remaining = devChipsWrap.scrollWidth - devChipsWrap.clientWidth - scrollLeft;
 		devChipsWrap.classList.toggle('can-scroll-left', overflow && scrollLeft > 1);
 		devChipsWrap.classList.toggle('can-scroll-right', overflow && remaining > 1);
+		devScrollLeft.disabled = !(overflow && scrollLeft > 1);
+		devScrollRight.disabled = !(overflow && remaining > 1);
 	}
 
+	// Allow a vertical mouse wheel to scroll the horizontal device chip strip.
+	devChipsWrap.addEventListener('wheel', function(e) {
+		if (Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
+		    devChipsWrap.scrollWidth > devChipsWrap.clientWidth + 1) {
+			devChipsWrap.scrollLeft += e.deltaY;
+			e.preventDefault();
+		}
+	}, { passive: false });
 	devChipsWrap.addEventListener('scroll', updateDeviceFade, { passive: true });
 	window.addEventListener('resize', updateDeviceFade);
 
