@@ -1,14 +1,14 @@
 #!/bin/sh
 # MaoFan（猫点饭）OpenWrt / ImmortalWrt 一键安装、升级与卸载脚本
 # 兼容 OpenWrt / ImmortalWrt / iStoreOS 23.05 / 24.10 (opkg) 及 25.12+ (apk)
-# 项目主页：https://github.com/huladabang/luci-theme-maofan
+# 项目主页：https://github.com/x9920/luci-theme-maofan（定制分支）
 
 set -eu
 
-REPO="huladabang/luci-theme-maofan"
+REPO="x9920/luci-theme-maofan"
 DEFAULT_VER="1.3.6"
 DEFAULT_REL="r1"
-META_URL="https://mao.fan/openwrt/theme/latest.json"
+META_URL="https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/latest.json"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 MANIFEST_FILE="/etc/maofan/installed-files.list"
 
@@ -246,7 +246,7 @@ log "准备安装 MaoFan ${PKG_VER}（包管理器：${PKG_MGR}，下载工具�
 
 TMP_DIR="$(mktemp -d /tmp/maofan-install.XXXXXX)"
 BASE_URL="https://github.com/${REPO}/releases/download/${TAG_VER}"
-CDN_BASE="https://mao.fan/openwrt/theme/releases/${TAG_VER}"
+CDN_BASE="https://github.com/${REPO}/releases/download/${TAG_VER}"
 PREFERRED_CHANNEL=""
 
 channel_url() {
@@ -278,9 +278,9 @@ download_asset() {
 	fname="$1"
 	dest="$TMP_DIR/$fname"
 	if [ -n "$CUSTOM_MIRROR" ]; then
-		base_order="custom maofan ghproxy direct"
+		base_order="custom direct ghproxy"
 	else
-		base_order="maofan ghproxy direct"
+		base_order="direct ghproxy"
 	fi
 	order="$base_order"
 	if [ -n "$PREFERRED_CHANNEL" ]; then

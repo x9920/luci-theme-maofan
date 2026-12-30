@@ -2018,9 +2018,8 @@ let response = {
 	nat,
 	nat_running: fs.access('/tmp/maofan-nat.lock'),
 	update: {
-		// Custom fork: upstream update check permanently disabled.
-		enabled: false,
-		url: ''
+		enabled: (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0',
+		url: trim(cfg.get('maofan', 'main', 'update_url') ?? '') || 'https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/latest.json'
 	},
 	settings: {
 		wan: trim('' + (cfg.get('maofan', 'main', 'wan') ?? 'auto')) || 'auto',
@@ -2028,7 +2027,7 @@ let response = {
 		temp_layout: lc(trim('' + (cfg.get('maofan', 'main', 'temp_layout') ?? 'grid'))) == 'stack' ? 'stack' : 'grid',
 		brand_title: trim('' + (cfg.get('maofan', 'main', 'brand_title') ?? '')),
 		wallpaper_mode: lc(trim('' + (cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'))) || 'bing',
-		update_check: false, // Custom fork: permanently disabled
+		update_check: (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0',
 		screen: screen_settings,
 		interfaces: map(
 			filter(wan_info.dump_list ?? [], item => item?.interface && item.interface != 'loopback'),

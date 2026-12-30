@@ -1398,7 +1398,6 @@ function mount(root, api) {
 			updCheck,
 			el('span', '', core.tr('开启静默版本更新提醒（每 24 小时检查一次）'))
 		]);
-		updLabel.style.display = 'none';
 
 		/* Optional GL-VB7200BE 1.47" Screen controls (only visible when V7 172x320 hardware is detected) */
 		var hasScreenFeature = false;
@@ -1772,9 +1771,10 @@ function mount(root, api) {
 
 		var checkUpdBtn = el('button', 'mf-set-link-btn', core.tr('检查更新'));
 		checkUpdBtn.type = 'button';
-		checkUpdBtn.style.display = 'none';
 		var footMeta = add(el('div', 'mf-set-foot-meta'), [
 			add(el('span', 'mf-set-ver-group'), [ghLink, verMeta]),
+			el('span', 'mf-set-sep', '·'),
+			checkUpdBtn,
 			el('span', 'mf-set-sep', '·'),
 			sponsorLink
 		]);
@@ -1789,14 +1789,13 @@ function mount(root, api) {
 		]);
 
 		checkUpdBtn.onclick = async function() {
-			return;
 			if (checkUpdBtn.disabled)
 				return;
 			checkUpdBtn.disabled = true;
 			setText(checkUpdBtn, core.tr('检查中…'));
 			setMsg('', false);
 			try {
-				var updUrl = (latest && latest.update && latest.update.url) || 'https://mao.fan/openwrt/theme/latest.json';
+				var updUrl = (latest && latest.update && latest.update.url) || 'https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/latest.json';
 				var info = await fetchUpdateInfo(updUrl);
 				if (!info)
 					throw Error(core.tr('未能解析版本信息'));
@@ -1891,7 +1890,7 @@ function mount(root, api) {
 			brandInput.value = st.brand_title || '';
 			var wm = st.wallpaper_mode || 'bing';
 			wpSelect.value = (wm === 'local' || wm === 'gradient') ? wm : 'bing';
-			updCheck.checked = false;
+			updCheck.checked = st.update_check !== false;
 
 			var sc = st.screen;
 			hasScreenFeature = !!(sc && sc.installed);
@@ -1968,7 +1967,7 @@ function mount(root, api) {
 					temp_layout: tempSelect.value === 'stack' ? 'stack' : 'grid',
 					brand_title: String(brandInput.value || '').trim(),
 					wallpaper_mode: wpSelect.value || 'bing',
-					update_check: false
+					update_check: !!updCheck.checked
 				};
 				if (hasScreenFeature) {
 					payload.screen_enabled = !!scEnableCheck.checked;
@@ -2024,9 +2023,6 @@ function mount(root, api) {
 	}
 
 	function applyUpdateInfo(info) {
-		// Custom fork: version update checks permanently disabled.
-		if (ui && ui.updatePill) ui.updatePill.style.display = 'none';
-		return;
 		if (!info || !ui || !ui.updatePill)
 			return;
 		if (core.compareVersion(info.version, VERSION) <= 0) {
@@ -2045,8 +2041,6 @@ function mount(root, api) {
 	}
 
 	function fetchUpdateInfo(url) {
-		// Custom fork: never contact the upstream update feed.
-		return Promise.reject(Error('Update check disabled'));
 		if (typeof fetch !== 'function' || !/^https?:\/\//i.test(String(url || '').trim()))
 			return Promise.reject(Error(core.tr('无法请求更新源')));
 		var cleanUrl = String(url).trim();
@@ -2077,8 +2071,6 @@ function mount(root, api) {
 	}
 
 	function maybeCheckUpdate(cfgObj) {
-		// Custom fork: silent update reminder permanently disabled.
-		return;
 		if (updateChecked || !cfgObj || cfgObj.enabled === false || !cfgObj.url)
 			return;
 		updateChecked = true;
