@@ -3539,7 +3539,7 @@ html[data-darkmode="true"] .mf-cg-tooltip {
    B-mode '.is-temp-stack': 48px right-aligned pct matching 52.3℃ right-aligned temperature values */
 .mf-hw-metric-grid {
 	display: grid;
-	grid-template-columns: 38px 36px minmax(64px, 1fr) 114px;
+	grid-template-columns: max-content 36px minmax(64px, 1fr) 114px;
 	align-items: center;
 	gap: 10px;
 }
@@ -3555,7 +3555,7 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 }
 
 .mf-hw-card.is-temp-stack .mf-hw-metric-grid {
-	grid-template-columns: 38px 48px minmax(64px, 1fr) 114px;
+	grid-template-columns: max-content 48px minmax(64px, 1fr) 114px;
 }
 
 .mf-hw-card.is-temp-stack .mf-hw-metric-grid .mf-hw-pct {
@@ -3693,7 +3693,7 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 		gap: 10px;
 	}
 	.mf-hw-metric-grid {
-		grid-template-columns: 36px 36px minmax(46px, 1fr) 108px;
+		grid-template-columns: max-content 36px minmax(46px, 1fr) 108px;
 		gap: 6px;
 	}
 }
@@ -3897,7 +3897,7 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 /* Temperature gauges: classic 2-col ('grid', default) and aligned B-mode ('stack') */
 .mf-hw-temp-grid {
 	display: grid;
-	grid-template-columns: 38px minmax(0, 1fr);
+	grid-template-columns: max-content minmax(0, 1fr);
 	align-items: center;
 	gap: 10px;
 }
@@ -4294,18 +4294,18 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 
 	/* Router hardware status: avoid memory text clipping & align rows cleanly on mobile */
 	.mf-hw-metric-grid {
-		grid-template-columns: 30px 34px minmax(42px, 1fr) 98px;
+		grid-template-columns: max-content 34px minmax(42px, 1fr) 98px;
 		gap: 6px;
 	}
 	.mf-hw-card.is-temp-stack .mf-hw-metric-grid {
-		grid-template-columns: 30px 46px minmax(42px, 1fr) 98px;
+		grid-template-columns: max-content 46px minmax(42px, 1fr) 98px;
 	}
 	.mf-hw-metric-grid .mf-hw-pct,
 	.mf-temp-grid.is-stack .mf-temp-v {
 		font-size: 12px;
 	}
 	.mf-hw-temp-grid {
-		grid-template-columns: 30px minmax(0, 1fr);
+		grid-template-columns: max-content minmax(0, 1fr);
 		gap: 6px;
 	}
 	.mf-temp-grid.is-stack .mf-temp-gauge {

@@ -1398,6 +1398,7 @@ function mount(root, api) {
 			updCheck,
 			el('span', '', core.tr('开启静默版本更新提醒（每 24 小时检查一次）'))
 		]);
+		updLabel.style.display = 'none';
 
 		/* Optional GL-VB7200BE 1.47" Screen controls (only visible when V7 172x320 hardware is detected) */
 		var hasScreenFeature = false;
@@ -1771,6 +1772,7 @@ function mount(root, api) {
 
 		var checkUpdBtn = el('button', 'mf-set-link-btn', core.tr('检查更新'));
 		checkUpdBtn.type = 'button';
+		checkUpdBtn.style.display = 'none';
 		var footMeta = add(el('div', 'mf-set-foot-meta'), [
 			add(el('span', 'mf-set-ver-group'), [ghLink, verMeta]),
 			el('span', 'mf-set-sep', '·'),
@@ -1890,7 +1892,7 @@ function mount(root, api) {
 			brandInput.value = st.brand_title || '';
 			var wm = st.wallpaper_mode || 'bing';
 			wpSelect.value = (wm === 'local' || wm === 'gradient') ? wm : 'bing';
-			updCheck.checked = st.update_check !== false;
+			updCheck.checked = false;
 
 			var sc = st.screen;
 			hasScreenFeature = !!(sc && sc.installed);
@@ -1967,7 +1969,7 @@ function mount(root, api) {
 					temp_layout: tempSelect.value === 'stack' ? 'stack' : 'grid',
 					brand_title: String(brandInput.value || '').trim(),
 					wallpaper_mode: wpSelect.value || 'bing',
-					update_check: !!updCheck.checked
+					update_check: false
 				};
 				if (hasScreenFeature) {
 					payload.screen_enabled = !!scEnableCheck.checked;
@@ -3114,11 +3116,11 @@ function mount(root, api) {
 			else
 				statusWanText = core.tr('WAN 均未连接');
 		} else {
-			statusWanText = uplink.status;
+			statusWanText = core.tr(uplink.status);
 		}
 		setText(ui.statusWanText, statusWanText);
-		setText(ui.wanIpLabel, uplink.ipLabel);
-		setText(ui.natTitleEl, isMultiWan ? core.tr('NAT 类型') : uplink.natTitle);
+		setText(ui.wanIpLabel, core.tr(uplink.ipLabel));
+		setText(ui.natTitleEl, core.tr(isMultiWan ? 'NAT 类型' : uplink.natTitle));
 		setText(ui.statusDevText, (s.clients || []).length + core.tr(' 台在线客户端'));
 		setText(ui.statusUptimeText, core.tr('已运行 ') + formatUptime(s.uptime));
 
@@ -3141,8 +3143,8 @@ function mount(root, api) {
 		if (!isMultiWan) {
 			ui.downNote.className = 'mf-note';
 			ui.upNote.className = 'mf-note';
-			setText(ui.downNote, uplink.rxNote);
-			setText(ui.upNote, uplink.txNote);
+			setText(ui.downNote, core.tr(uplink.rxNote));
+			setText(ui.upNote, core.tr(uplink.txNote));
 			ui.downNote.removeAttribute('title');
 			ui.upNote.removeAttribute('title');
 		} else {
@@ -3164,8 +3166,8 @@ function mount(root, api) {
 			ui.upNote.className = 'mf-note mf-kpi-note-multi';
 			var downNoteText = hasPerWanRate ? downParts.join(' · ') : core.tr('多 WAN 聚合接收速率');
 			var upNoteText = hasPerWanRate ? upParts.join(' · ') : core.tr('多 WAN 聚合发送速率');
-			setText(ui.downNote, rateDevice ? uplink.rxNote : downNoteText);
-			setText(ui.upNote, rateDevice ? uplink.txNote : upNoteText);
+			setText(ui.downNote, rateDevice ? core.tr(uplink.rxNote) : downNoteText);
+			setText(ui.upNote, rateDevice ? core.tr(uplink.txNote) : upNoteText);
 			ui.downNote.title = hasPerWanRate ? downNoteText : '';
 			ui.upNote.title = hasPerWanRate ? upNoteText : '';
 		}
@@ -3202,7 +3204,7 @@ function mount(root, api) {
 		var longNatBadge = natInfo.text.length >= 16;
 		ui.natBadge.className = 'mf-badge ' + natInfo.cls + (longNatBadge ? ' is-compact' : '');
 		setText(ui.natBadge, natInfo.text);
-		var natScope = isMultiWan ? (activeWan.label || activeWan.name) : uplink.natNote;
+		var natScope = core.tr(isMultiWan ? (activeWan.label || activeWan.name) : uplink.natNote);
 		var natNote = natScope + ' · ' + (s.nat_running ? core.tr('检测中') : ((!activeWan || !activeWan.up) ? core.tr('未联网') : core.tr('待检测')));
 		if (activeNat && activeNat.time) {
 			var ageMin = Math.max(0, Math.floor((s.time - activeNat.time) / 60));
@@ -3253,7 +3255,7 @@ function mount(root, api) {
 		ui.wanProtoPill.classList.toggle('is-down', !wanUp);
 		ui.wanProtoPill.classList.toggle('is-warn', wanUp && !isPppoe && !uplink.bypass);
 		ui.wanProtoDot.classList.toggle('is-up', wanUp);
-		setText(ui.wanProtoText, !wanUp ? core.tr('未联网') : (uplink.proto || formatWanProto(activeWan && activeWan.proto)));
+		setText(ui.wanProtoText, core.tr(!wanUp ? '未联网' : (uplink.proto || formatWanProto(activeWan && activeWan.proto))));
 		ui.wanProtoPill.title = uplink.role === 'lan'
 			? (core.tr('旁路由：经 LAN 口接入上游网络 · ') + formatWanProto(activeWan && activeWan.proto))
 			: (core.tr('上网方式：') + formatWanProto(activeWan && activeWan.proto));
@@ -3342,7 +3344,7 @@ function mount(root, api) {
 		if (s.pon && s.pon.device) {
 			var pon = s.pon;
 			var ponStateCls = pon.registered ? 'ok' : (pon.optical_signal ? 'warn' : 'danger');
-			var ponNodes = [el('span', 'mf-badge-sm ' + ponStateCls, pon.state_label || (pon.registered ? core.tr('已注册') : core.tr('未注册')))];
+			var ponNodes = [el('span', 'mf-badge-sm ' + ponStateCls, core.tr(pon.state_label || (pon.registered ? '已注册' : '未注册')))];
 			var rxOk = typeof pon.rx_power === 'number';
 			var txOk = typeof pon.tx_power === 'number';
 			if (rxOk || txOk) {
@@ -3476,7 +3478,8 @@ function mount(root, api) {
 		ui.emptyClientsEl.style.display = activeList.length ? 'none' : '';
 		ui.nlbwNoticeEl.style.display = (s.accounting && s.accounting.available) ? 'none' : '';
 		var offFeat = (s.features && s.features.offload) || {};
-		var hasBypassAccel = offFeat.mode === 'hw' || offFeat.mode === 'sfe' || !!offFeat.hw_flows;
+		var hasBypassAccel = (offFeat.mode === 'hw' || offFeat.mode === 'sfe' || !!offFeat.hw_flows) &&
+			(!s.accounting || s.accounting.source !== 'rtl9617c_hw');
 		if (hasBypassAccel && !ui.isOffloadDismissed()) {
 			var accelName = offFeat.mode === 'sfe' ? core.tr('SFE 快速转发') : core.tr('硬件流卸载');
 			setText(ui.offloadNoticeText, core.tr('已开启') + accelName + core.tr('，部分加速流量可能绕过内核统计，导致实时速率或单设备流量偏低/偏高。'));
@@ -3606,7 +3609,7 @@ function mount(root, api) {
 		}
 		var off = feat.offload || {};
 		var offLabelMap = { hw: core.tr('硬件加速'), sfe: core.tr('SFE 加速'), sw: core.tr('软件卸载') };
-		var offText = off.enabled ? (off.label || offLabelMap[off.mode] || core.tr('已开启')) : core.tr('已关闭');
+		var offText = off.enabled ? core.tr(off.label || offLabelMap[off.mode] || '已开启') : core.tr('已关闭');
 		var offCls = !off.enabled ? 'is-off' : (off.mode === 'hw' ? 'is-on' : 'is-warn');
 		var cca = feat.congestion || {};
 		var ccaAlgoRaw = cca.algo ? String(cca.algo).toLowerCase() : '';
@@ -3625,7 +3628,7 @@ function mount(root, api) {
 			core.tr('全锥形 NAT 已开启')) : core.tr('全锥形 NAT 当前已关闭');
 
 		ui.featuresWrap.replaceChildren(
-			makeFeatTile(core.tr('流量加速'), offText, offCls, off.mode === 'hw' ? (core.tr('已开启') + offText + core.tr('（最佳性能）')) : (off.enabled ? (core.tr('当前为') + (off.label || offText) + core.tr('（软件加速，未开启硬件加速）')) : core.tr('未开启硬件加速、SFE 或软件流量卸载'))),
+			makeFeatTile(core.tr('流量加速'), offText, offCls, off.mode === 'hw' ? (core.tr('已开启') + offText + core.tr('（最佳性能）')) : (off.enabled ? (core.tr('当前为') + core.tr(off.label || offText) + core.tr('（软件加速，未开启硬件加速）')) : core.tr('未开启硬件加速、SFE 或软件流量卸载'))),
 			makeFeatTile(core.tr('拥塞控制'), ccaText, ccaCls, cca.enabled ? (core.tr('已启用 ') + ccaAlgo + core.tr(' TCP 拥塞控制算法')) : (ccaAlgoRaw ? (core.tr('当前使用内核默认算法 ') + ccaAlgo + core.tr('，未开启 BBR')) : core.tr('未检测到 TCP 拥塞控制算法'))),
 			makeFeatTile('FullCone NAT', fcText, fcOn ? 'is-on' : 'is-off', fcTip)
 		);

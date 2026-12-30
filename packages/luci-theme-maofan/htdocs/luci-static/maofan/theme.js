@@ -10,10 +10,17 @@
 	function applyNavI18n() {
 		var lang = document.documentElement.lang || navigator.language || '';
 		if (!/^en([-_]|$)/i.test(lang)) return;
-		document.querySelectorAll('a,button,span,title,label,div,p').forEach(function(n) {
-			if (n.childNodes.length === 1 && n.childNodes[0].nodeType === 3 && EN[n.textContent.trim()])
-				n.textContent = EN[n.textContent.trim()];
-		});
+		// Translate individual text nodes so nav buttons with icons (e.g. Home)
+		// are covered as well as plain-text labels.
+		if (document.createTreeWalker) {
+			var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+			var t;
+			while ((t = w.nextNode())) {
+				var k = t.nodeValue.trim();
+				if (k && EN[k] && EN[k] !== k)
+					t.nodeValue = t.nodeValue.replace(k, EN[k]);
+			}
+		}
 		document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(n) {
 			['placeholder', 'title', 'aria-label'].forEach(function(a) {
 				var v = n.getAttribute(a);
@@ -377,4 +384,7 @@
 	// Apply English labels to static template/nav text
 	if (document.readyState !== "loading") applyNavI18n();
 	else document.addEventListener("DOMContentLoaded", applyNavI18n);
+	// LuCI renders its menu asynchronously; retry after the menu settles.
+	setTimeout(applyNavI18n, 250);
+	setTimeout(applyNavI18n, 900);
 })();
