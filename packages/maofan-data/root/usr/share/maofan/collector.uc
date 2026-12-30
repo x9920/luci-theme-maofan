@@ -1573,6 +1573,17 @@ while (running) {
 				if (now - (entry.seen ?? 0) > DEVICE_TTL)
 					delete devices[mac];
 			}
+			// Persist the daily ledger to RAM so snapshot/UI can read today's totals.
+			// (The legacy conntrack/nlbwmon branch does this inside its own poll block.)
+			if (need_daily_write)
+				write_daily_ram(now);
+			if (today_k != last_daily_day) {
+				last_daily_day = today_k;
+				write_daily_ram(now);
+				flush_daily_flash(now);
+			} else if ((now - last_daily_flush) >= DAILY_FLUSH_INTERVAL) {
+				flush_daily_flash(now);
+			}
 		} else {
 			rtl_hw_prev_hostpol = null;
 		}
