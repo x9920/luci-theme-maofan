@@ -509,6 +509,17 @@ install_via_unpack() {
 
 install_via_opkg() {
 	log "正在通过 opkg 安装三件套..."
+	# 同版本覆盖安装：opkg 会跳过已安装的同版本包，先备份配置再移除旧包后重装
+	had_cfg=0
+	[ -f /etc/config/maofan ] && had_cfg=1 && cp -p /etc/config/maofan "$TMP_DIR/maofan.cfg.bak"
+	inst_ver="$(opkg list-installed maofan-data 2>/dev/null | awk '{print $3}')"
+	if [ -n "$inst_ver" ] && [ "$inst_ver" = "$PKG_VER" ]; then
+		log "检测到已安装相同版本 ${PKG_VER}，移除旧文件后覆盖安装..."
+		opkg remove --force-depends maofan-data luci-app-maofan luci-theme-maofan >/dev/null 2>&1 || true
+		if [ "$had_cfg" -eq 1 ] && [ -f "$TMP_DIR/maofan.cfg.bak" ]; then
+			cp -p "$TMP_DIR/maofan.cfg.bak" /etc/config/maofan
+		fi
+	fi
 	# 注意：禁止使用 --force-reinstall，避免触发旧主题 postrm 重置主题配置
 	if opkg install "$TMP_DIR/$PKG1" "$TMP_DIR/$PKG2" "$TMP_DIR/$PKG3"; then
 		return 0

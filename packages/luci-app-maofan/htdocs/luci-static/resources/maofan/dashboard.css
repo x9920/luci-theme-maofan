@@ -5216,6 +5216,6 @@ html[lang^="en"] .mf-dr-tot-col .mf-note {
 }
 @media (max-width: 800px) {
 	.mf-cm-devices {
-		max-height: 148px;
+		max-height: 78px; /* 2 rows on phones so the connection table keeps room */
 	}
 }

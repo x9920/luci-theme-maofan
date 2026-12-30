@@ -1531,7 +1531,13 @@ while (running) {
 			poll_known_clients(now, wan_info);
 		if (rtl_hw_last_reg_mono == 0 || (mono - rtl_hw_last_reg_mono) >= 15) {
 			rtl_hw_last_reg_mono = mono;
+			// Refresh the client roster first: in hardware-offload mode this is the
+			// only periodic poll_known_clients() call, so newly joined devices get a
+			// hostpol counting slot instead of staying at zero traffic forever.
+			try { poll_known_clients(now, wan_info); } catch (e) {}
 			let macs = keys(devices);
+			for (let m in keys(known_clients))
+				push(macs, m);
 			for (let m in keys(lan_ip_to_mac))
 				push(macs, lan_ip_to_mac[m]);
 			try {
