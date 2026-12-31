@@ -1,13 +1,13 @@
 {
-  "version": "1.3.8",
+  "version": "1.3.9",
   "date": "2026-12-31",
   "notes": [
-    "修复手机端顶部导航栏固定（sticky）不生效：修正 body 滚动容器与 iOS overflow 兼容",
-    "英文 Router status 百分比右对齐、标签列收紧",
+    "修复 RTL9617C 在 10G EPON 线路下光路卡显示「注册中」：新增 mpcp_registered 注册判断与 10G EPON 模式标签（上游 issue #138）",
+    "英文 Router status 百分比改回左对齐（与中文一致）",
+    "手机端顶部导航栏滚动固定（sticky）修复",
     "连接监控：桌面设备栏默认 4 行无滚动条；手机端设备栏 2 行（78px）",
-    "新接入设备约 15 秒内自动注册 hostpol 硬件流量计数",
-    "手机菜单按钮英文 Menu；登录页用户名留空、用户名/密码中英提示"
+    "新接入设备约 15 秒内自动注册 hostpol 硬件流量计数"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.8",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.9",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }

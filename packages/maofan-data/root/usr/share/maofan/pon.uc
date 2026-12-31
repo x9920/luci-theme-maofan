@@ -77,7 +77,7 @@ function format_pon_mode(raw) {
 	let m = lc(trim('' + (raw ?? '')));
 	if (!length(m))
 		return { mode_label: null, speed_label: null };
-	if (m == 'epon-10g-1g')
+	if (m == 'epon-d10g' || m == 'epon-10g-1g')
 		return { mode_label: '10G EPON', speed_label: '10G/1G' };
 	if (m == 'epon-10g-10g' || m == '10g-epon')
 		return { mode_label: '10G EPON', speed_label: '10G' };
@@ -138,8 +138,13 @@ function read_rtl9617c_status(pon_dev) {
 	let omcc = ps?.summary?.omcc;
 	let onu_id = ps?.summary?.onu_id ?? g(match(state, /onu_id=([A-Za-z0-9_.:-]+)/));
 	let omci_up = ps?.summary?.pon_omci_link_up === true;
-	let registered = (ploam_state == 'O5' || hw_state == '3' || hw_state == '5') &&
-		(omcc == null || omcc == 1 || omci_up);
+	// EPON (e.g. 10G EPON) has no PLOAM; registration is exposed as
+	// mpcp_registered=00000001 in debugfs state (and pon-status summary).
+	let mpcp_reg = g(match(state, /mpcp_registered=([0-9]+)/));
+	let epon_registered = (mpcp_reg != null && int(mpcp_reg) >= 1) ||
+		(ps?.summary?.mpcp_registered != null && int(ps.summary.mpcp_registered) >= 1);
+	let registered = ((ploam_state == 'O5' || hw_state == '3' || hw_state == '5') &&
+		(omcc == null || omcc == 1 || omci_up)) || epon_registered;
 
 	let to_num = function(s) {
 		return (s == null || !match(s, /^-?[0-9]+$/)) ? null : int(s);
