@@ -2122,6 +2122,67 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	body > footer .mf-footer-theme {
 		flex: none;
 	}
+
+	/* Status → Overview interface boxes (IPv4 / IPv6 upstream): long IPv6
+	   addresses are span.nowrap and clip at the card edge (e.g. missing /64).
+	   Let those lines wrap inside the card on phones. */
+	.ifacebox {
+		max-width: 100%;
+		min-width: 0;
+	}
+	.ifacebox-body {
+		min-width: 0;
+	}
+	.ifacebox-body span.nowrap,
+	.ifacebox-body .nowrap {
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	/* rtl9617c-qos-v2 card headers: common.css forces flex-wrap: nowrap and the
+	   h3 uses flex-basis 0, so wide action buttons squeeze titles into a
+	   one-character vertical column. Keep a readable title basis and wrap the
+	   action row underneath only when it cannot fit. common.css loads after
+	   cascade.css, hence the ID specificity / !important. */
+	#maincontent .rtlqos .rq-card-head {
+		flex-wrap: wrap !important;
+		row-gap: 8px;
+	}
+	#maincontent .rtlqos .rq-card-head > h3 {
+		flex: 1 1 140px !important;
+		min-width: 0;
+	}
+	#maincontent .rtlqos .rq-card-head > :not(h3) {
+		flex: 0 1 auto;
+		max-width: 100%;
+	}
+
+	/* System log / kernel log: LuCI renders the full log in <textarea wrap="off">
+	   with rows equal to every line. On phones every line overflows sideways
+	   (only the timestamp is visible) and the page grows to ~10k px tall.
+	   Force soft wrapping and a bounded, vertically scrollable log box. */
+	body[data-page="admin-status-logs-syslog"] textarea,
+	body[data-page="admin-status-logs-dmesg"] textarea,
+	textarea#syslog,
+	textarea#dmesg {
+		white-space: pre-wrap !important;
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+		height: 60vh !important;
+		min-height: 300px;
+		max-height: 70vh;
+		resize: vertical;
+	}
+	/* Nikki service log: fixed-height textarea, soft-wrap long log lines on phones. */
+	body[data-page="admin-services-nikki-log"] textarea {
+		white-space: pre-wrap !important;
+		overflow-x: hidden !important;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
 }
 
 /* Very narrow phones: shrink overview progressbar value text slightly so even
