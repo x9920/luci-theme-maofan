@@ -1812,18 +1812,17 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		-webkit-overflow-scrolling: touch;
 	}
 	/* LuCI opens .cbi-dropdown menus with inline left/right:-34px to widen them
-	   beyond the field. On phones .cbi-section has overflow-x:auto, which clips
-	   the overhanging part and cuts off the first characters of option labels.
-	   Keep the menu inside the field and let the section overflow while open. */
-	#maincontent .cbi-dropdown:not(.btn):not(.cbi-button)[open] > ul.dropdown {
-		left: 0 !important;
-		right: 0 !important;
-		width: 100% !important;
-		max-width: 100% !important;
-		box-sizing: border-box;
+	   beyond the field. On phones .cbi-section/#maincontent.container use
+	   overflow-x:auto/hidden for wide tables, which clips the overhanging menu
+	   and cuts off the first characters of options. Let every ancestor of an
+	   open dropdown overflow while it is open; keep the menu within the screen. */
+	body:has(.cbi-dropdown[open]) .container,
+	#maincontent:has(.cbi-dropdown[open]),
+	#maincontent *:has(.cbi-dropdown[open]) {
+		overflow: visible !important;
 	}
-	#maincontent .cbi-section:has(.cbi-dropdown[open]) {
-		overflow: visible;
+	#maincontent .cbi-dropdown[open] > ul.dropdown {
+		max-width: calc(100vw - 12px) !important;
 	}
 	/* Keep CBI table inputs readable on narrow screens (e.g. PassWall subscribe table #68) */
 	.table .td.cbi-value-field {

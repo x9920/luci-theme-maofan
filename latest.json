@@ -1,10 +1,10 @@
 {
-  "version": "1.3.21",
+  "version": "1.3.22",
   "date": "2026-12-31",
   "notes": [
-    "修复手机端 LuCI 自定义下拉选项框（.cbi-dropdown）展开后首字/选项内容被裁切：菜单改为与选项框等宽、展开时允许卡片纵向溢出",
-    "覆盖防火墙「路由/NAT 卸载」等所有使用自定义下拉框的页面"
+    "全站 75 个页面下拉选项框裁切修复：下拉展开时让所有祖先容器 overflow:visible，覆盖防火墙、DNS/DHCP、Nikki、系统设置等所有 LuCI 自定义下拉框（含保存按钮下拉）",
+    "限制展开菜单最大宽度为 100vw-12px，避免窄屏超出视口；桌面端与宽表格横向滚动不受影响"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.21",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.22",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }
