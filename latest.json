@@ -1,13 +1,12 @@
 {
-  "version": "1.3.9",
+  "version": "1.3.10",
   "date": "2026-12-31",
   "notes": [
-    "修复 RTL9617C 在 10G EPON 线路下光路卡显示「注册中」：新增 mpcp_registered 注册判断与 10G EPON 模式标签（上游 issue #138）",
-    "英文 Router status 百分比改回左对齐（与中文一致）",
-    "手机端顶部导航栏滚动固定（sticky）修复",
-    "连接监控：桌面设备栏默认 4 行无滚动条；手机端设备栏 2 行（78px）",
-    "新接入设备约 15 秒内自动注册 hostpol 硬件流量计数"
+    "菜单图标适配：状态/系统/ONU/服务/网络等按功能显示对应图标（中英文界面均生效）",
+    "ONU 光路菜单新增光信号图标",
+    "修复 RTL9617C 10G EPON 注册状态（mpcp_registered）与 10G EPON 模式标签（issue #138）",
+    "英文 Router status 百分比左对齐；手机顶部导航 sticky 固定；连接监控设备栏桌面 4 行/手机 2 行"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.9",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.10",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }

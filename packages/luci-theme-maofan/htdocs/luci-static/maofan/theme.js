@@ -30,7 +30,7 @@
 	}
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.9';
+	var THEME_VER = '1.3.10';
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');
@@ -194,6 +194,7 @@
 		system: 'M5 4h14v5H5zM5 15h14v5H5zM8 6.5h.1M8 17.5h.1',
 		services: 'M12 3l3 5 6 1-4 5 1 7-6-3-6 3 1-7-4-5 6-1z',
 		network: 'M9 3h6v6H9zM3 15h6v6H3zM15 15h6v6h-6zM12 9v3M6 15v-3h12v3',
+		onu: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 6a9 9 0 0 0 0 12M18 6a9 9 0 0 1 0 12',
 		nas: 'M4 3h16v18H4zM4 9h16M4 15h16M8 6h.1M8 12h.1M8 18h.1',
 		vpn: 'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4',
 		store: 'M3 8h18l-2 5H5zM5 13v8h14v-8M7 3h10l4 5',
@@ -216,20 +217,39 @@
 		return svg;
 	}
 
-	function identify(a) {
+	function identify(a, label) {
 		var href = a.getAttribute('href') || '';
-		var label = a.textContent.trim();
-		if (label === tr('退出') || /logout/.test(href))
+		label = (label != null ? label : a.textContent).trim();
+		if (label === tr('退出') || label === 'Log out' || /logout/.test(href))
 			return 'logout';
 		if (/maofan|dashboard/.test(href))
 			return 'home';
-		return ['status', 'system', 'services', 'network', 'nas', 'vpn', 'store'].find(function(k) {
+		var keys = ['status', 'system', 'services', 'network', 'onu', 'nas', 'vpn', 'store'];
+		var byHref = keys.find(function(k) {
 			return href.indexOf('/' + k) !== -1;
-		}) || ({
-			状态: 'status',
-			系统: 'system',
-			服务: 'services',
-			网络: 'network',
+		});
+		if (byHref)
+			return byHref;
+		// Top-level branch entries usually use href="#" — resolve via the first
+		// submenu link so the icon works in both Chinese and English UI.
+		var li = a.closest ? a.closest('li') : a.parentElement;
+		if (li) {
+			var sub = li.querySelector('ul a[href]');
+			if (sub) {
+				var shref = sub.getAttribute('href') || '';
+				var bySub = keys.find(function(k) {
+					return shref.indexOf('/' + k) !== -1;
+				});
+				if (bySub)
+					return bySub;
+			}
+		}
+		return ({
+			状态: 'status', Status: 'status',
+			系统: 'system', System: 'system',
+			服务: 'services', Services: 'services',
+			网络: 'network', Network: 'network',
+			ONU: 'onu', Onu: 'onu', onu: 'onu',
 			NAS: 'nas',
 			VPN: 'vpn',
 			iStore: 'store'
@@ -240,15 +260,25 @@
 		return ({
 			总览: 'home',
 			主页: 'home',
+			Home: 'home',
 			状态: 'status',
+			Status: 'status',
 			系统: 'system',
+			System: 'system',
+			ONU: 'onu',
+			Onu: 'onu',
+			onu: 'onu',
 			服务: 'services',
+			Services: 'services',
 			网络: 'network',
+			Network: 'network',
 			NAS: 'nas',
 			VPN: 'vpn',
 			iStore: 'store',
-			退出: 'logout'
-		}[label]) || identify(a);
+			退出: 'logout',
+			'Log out': 'logout',
+			Logout: 'logout'
+		}[label]) || identify(a, label);
 	}
 
 	function decorate() {
