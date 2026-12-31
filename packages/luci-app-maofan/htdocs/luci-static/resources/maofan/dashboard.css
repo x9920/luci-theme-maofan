@@ -3562,10 +3562,6 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	grid-template-columns: max-content 48px minmax(64px, 1fr) 114px;
 }
 
-.mf-hw-card.is-temp-stack .mf-hw-metric-grid .mf-hw-pct {
-	text-align: right;
-}
-
 .mf-hw-metric-grid .mf-cpu-segs {
 	display: grid;
 	grid-template-columns: repeat(6, minmax(0, 1fr));
