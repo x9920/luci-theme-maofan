@@ -2013,17 +2013,22 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		display: none !important;
 	}
 	/* Status → Overview (System / Memory / Storage): LuCI renders each row as a
-	   two-cell table with a 33% label cell. The generic 50/50 mobile split leaves
-	   only half the card width for the value cell, clipping progressbar titles
-	   such as "288.16 MiB / 461.83 MiB (61%)" even though there is plenty of room.
-	   Keep the label column wide enough for labels like "CPU 使用率 (%)" while giving the value cell the remaining width. */
+	   two-cell table with a 33% label cell. The generic 50/50 mobile split clips
+	   progressbar titles such as "288.16 MiB / 461.83 MiB (61%)".
+	   Short labels stay aligned at 35%; longer labels (e.g. tmpfs (/tmp/.ujail),
+	   Firmware Version) auto-grow up to 45% instead of wrapping, and the value
+	   cell always takes the remaining width. */
 	body[data-page="admin-status-overview"] #maincontent .table .tr:not(.table-titles):not(.cbi-section-table-titles):not(.cbi-section-table-descr) > .td[width="33%"] {
-		flex: 0 0 35%;
-		max-width: 35%;
+		flex: 0 0 auto;
+		width: auto;
+		min-width: 35%;
+		max-width: 45%;
 	}
 	body[data-page="admin-status-overview"] #maincontent .table .tr:not(.table-titles):not(.cbi-section-table-titles):not(.cbi-section-table-descr) > .td[width="33%"] + .td {
-		flex: 1 1 65%;
-		max-width: 65%;
+		flex: 1 1 0;
+		width: auto;
+		max-width: none;
+		min-width: 0;
 	}
 	/* Wireless overview & associated stations */
 	body[data-page="admin-network-wireless"] .td[data-name="_badge"] {
@@ -2116,5 +2121,13 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	body > footer .mf-footer-sep,
 	body > footer .mf-footer-theme {
 		flex: none;
+	}
+}
+
+/* Very narrow phones: shrink overview progressbar value text slightly so even
+   "461.83 MiB / 461.83 MiB (100%)" keeps its full percentage instead of ellipsis. */
+@media (max-width: 380px) {
+	body[data-page="admin-status-overview"] .cbi-progressbar::before {
+		font-size: 11px;
 	}
 }
