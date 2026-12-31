@@ -30,7 +30,7 @@
 	}
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.18';
+	var THEME_VER = '1.3.19';
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');
@@ -419,4 +419,107 @@
 	// LuCI renders its menu asynchronously; retry after the menu settles.
 	setTimeout(applyNavI18n, 250);
 	setTimeout(applyNavI18n, 900);
+
+	// Status -> Logs on mobile: LuCI renders the whole log inside a huge
+	// <textarea wrap="off"> (unusable on phones). Replace its presentation with
+	// a wrapped, entry-by-entry list and make the page's Scroll to head / tail
+	// buttons scroll that inner list. The original textarea stays in the DOM
+	// (hidden) so LuCI polling and filters continue to update its value.
+	(function enhanceStatusLog() {
+		var page = document.body ? document.body.getAttribute('data-page') : '';
+		if (!/^admin-status-logs-(syslog|dmesg)$/.test(page || ''))
+			return;
+		if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches)
+			return;
+		var last = null, view = null, ta = null;
+		function escLog(s) {
+			return String(s).replace(/[&<>"]/g, function(c) {
+				return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+			});
+		}
+		function renderLog(text) {
+			var html = [];
+			var lines = text.split('\n');
+			for (var i = 0; i < lines.length; i++) {
+				var line = lines[i];
+				if (!line)
+					continue;
+				var meta = '', msg = line, lvl = '', cls = '';
+				var m = line.match(/^\[([^\]]+)\]\s+([A-Za-z0-9_.-]+):\s?([\s\S]*)$/);
+				if (m) {
+					meta = escLog(m[1]);
+					lvl = m[2];
+					msg = m[3];
+				} else {
+					m = line.match(/^\[\s*(\d+\.\d+)\]\s?([\s\S]*)$/);
+					if (m) {
+						meta = '+' + escLog(m[1]) + 's';
+						lvl = 'kernel';
+						msg = m[2];
+					}
+				}
+				if (lvl) {
+					var sev = lvl.split('.').pop();
+					if (/^(err|crit|emerg|alert)$/.test(sev))
+						cls = ' is-err';
+					else if (sev === 'warn')
+						cls = ' is-warn';
+				}
+				html.push('<div class="mf-log-entry">' +
+					((meta || lvl) ? '<div class="mf-log-meta">' +
+						(meta ? '<span>' + meta + '</span>' : '') +
+						(lvl ? '<span class="mf-log-lvl' + cls + '">' + escLog(lvl) + '</span>' : '') +
+						'</div>' : '') +
+					'<div class="mf-log-msg">' + escLog(msg) + '</div></div>');
+			}
+			view.innerHTML = html.join('');
+		}
+		function syncLog() {
+			ta = document.getElementById('syslog');
+			if (!ta)
+				return;
+			if (!view || !view.isConnected) {
+				view = document.createElement('div');
+				view.id = 'mf-log-view';
+				view.className = 'mf-log-view';
+				view.setAttribute('role', 'log');
+				view.setAttribute('tabindex', '0');
+				ta.parentNode.insertBefore(view, ta);
+				ta.classList.add('mf-log-source');
+				last = null;
+			}
+			if (!ta.value) {
+				if (last) {
+					last = '';
+					view.innerHTML = '';
+				}
+				return;
+			}
+			if (ta.value === last)
+				return;
+			var firstRender = (last === null);
+			var atBottom = (view.scrollHeight - view.scrollTop - view.clientHeight) < 24;
+			var keep = view.scrollTop;
+			last = ta.value;
+			renderLog(last);
+			if (firstRender)
+				view.scrollTop = 0;
+			else
+				view.scrollTop = atBottom ? view.scrollHeight : keep;
+		}
+		document.addEventListener('click', function(event) {
+			var btn = event.target && event.target.closest && event.target.closest('#scrollDownButton, #scrollUpButton');
+			if (!btn)
+				return;
+			var box = document.getElementById('mf-log-view');
+			if (!box)
+				return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			box.scrollTop = (btn.id === 'scrollDownButton') ? box.scrollHeight : 0;
+			if (btn.blur) btn.blur();
+		}, true);
+		syncLog();
+		setInterval(syncLog, 700);
+	})();
 })();

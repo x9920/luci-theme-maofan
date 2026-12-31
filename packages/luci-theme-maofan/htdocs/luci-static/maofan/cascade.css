@@ -2183,6 +2183,58 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		overflow-wrap: anywhere;
 		word-break: break-word;
 	}
+
+	/* Status -> Logs: theme.js replaces the raw textarea view with a wrapped
+	   entry list (hidden source textarea keeps LuCI filters/polling working). */
+	.mf-log-source {
+		display: none !important;
+	}
+	.mf-log-view {
+		height: 60vh;
+		min-height: 300px;
+		max-height: 70vh;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		border: 1px solid var(--mf-border);
+		border-radius: 12px;
+		background: var(--mf-card-subtle);
+		padding: 4px 10px;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 11.5px;
+		line-height: 1.45;
+		color: var(--mf-ink);
+	}
+	.mf-log-entry {
+		padding: 6px 0;
+		border-bottom: 1px solid var(--mf-border);
+	}
+	.mf-log-entry:last-child {
+		border-bottom: 0;
+	}
+	.mf-log-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 6px;
+		margin-bottom: 2px;
+		font-size: 10.5px;
+		color: var(--mf-muted);
+		word-break: break-word;
+	}
+	.mf-log-lvl {
+		font-weight: 700;
+		color: var(--mf-accent);
+	}
+	.mf-log-lvl.is-warn {
+		color: var(--mf-warn);
+	}
+	.mf-log-lvl.is-err {
+		color: var(--mf-danger);
+	}
+	.mf-log-msg {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
 }
 
 /* Very narrow phones: shrink overview progressbar value text slightly so even
