@@ -2012,6 +2012,19 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	#maincontent .hide-xs {
 		display: none !important;
 	}
+	/* Status → Overview (System / Memory / Storage): LuCI renders each row as a
+	   two-cell table with a 33% label cell. The generic 50/50 mobile split leaves
+	   only half the card width for the value cell, clipping progressbar titles
+	   such as "288.16 MiB / 461.83 MiB (61%)" even though there is plenty of room.
+	   Keep the label column compact and give the value cell the remaining width. */
+	body[data-page="admin-status-overview"] #maincontent .table .tr:not(.table-titles):not(.cbi-section-table-titles):not(.cbi-section-table-descr) > .td[width="33%"] {
+		flex: 0 0 30%;
+		max-width: 30%;
+	}
+	body[data-page="admin-status-overview"] #maincontent .table .tr:not(.table-titles):not(.cbi-section-table-titles):not(.cbi-section-table-descr) > .td[width="33%"] + .td {
+		flex: 1 1 70%;
+		max-width: 70%;
+	}
 	/* Wireless overview & associated stations */
 	body[data-page="admin-network-wireless"] .td[data-name="_badge"] {
 		flex: 0 0 auto;

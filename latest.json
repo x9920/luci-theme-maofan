@@ -1,12 +1,9 @@
 {
-  "version": "1.3.14",
+  "version": "1.3.15",
   "date": "2026-12-31",
   "notes": [
-    "纵向对齐（is-temp-stack）温度模式下：百分比与温度值统一右对齐并落在同一条竖线上（中英文一致）",
-    "双列并排（默认）温度模式保持原有布局不变",
-    "英文温度标签：CPU cores / Optical module",
-    "菜单图标按功能适配；修复 RTL9617C 10G EPON 注册状态（issue #138）；手机顶部导航 sticky 固定"
+    "手机端「状态 → 概览」内存/存储/系统卡片：两列表格标签列由 50% 收紧为 30%，数值列获得 70% 宽度，修复 288.16 MiB / 461.83 MiB (61%) 等进度条文本被截断的问题"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.14",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.15",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }
