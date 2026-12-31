@@ -1,12 +1,12 @@
 {
-  "version": "1.3.10",
+  "version": "1.3.11",
   "date": "2026-12-31",
   "notes": [
-    "菜单图标适配：状态/系统/ONU/服务/网络等按功能显示对应图标（中英文界面均生效）",
-    "ONU 光路菜单新增光信号图标",
-    "修复 RTL9617C 10G EPON 注册状态（mpcp_registered）与 10G EPON 模式标签（issue #138）",
-    "英文 Router status 百分比左对齐；手机顶部导航 sticky 固定；连接监控设备栏桌面 4 行/手机 2 行"
+    "英文界面光模块温度标签缩短为 Optical module",
+    "菜单图标按功能适配（中英文均生效）；ONU 光信号图标",
+    "修复 RTL9617C 10G EPON 注册状态（issue #138）与 10G EPON 模式标签",
+    "手机顶部导航 sticky 固定；英文 Router status 百分比左对齐；连接监控设备栏桌面 4 行/手机 2 行"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.10",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.11",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }
