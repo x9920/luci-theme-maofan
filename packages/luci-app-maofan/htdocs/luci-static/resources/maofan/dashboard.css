@@ -5176,11 +5176,12 @@ html.mf-modal-open body {
 }
 
 /* English UI: align CPU/Memory/Storage/Temperature label & value columns.
-   Same label width (78px, fits "Temperature") and same 48px right-aligned
-   value column as the temperature gauges, so percentages and temperature
-   values line up on one vertical edge, matching the Chinese layout. */
+   Non-stacked (2-column) mode stays at 56px/36px; only the stacked
+   (.is-temp-stack, "vertical alignment") mode below uses 78px label + 48px
+   right-aligned value column so percentages and temperature values line up
+   on one vertical edge, matching the Chinese layout. */
 html[lang^="en"] .mf-hw-metric-grid {
-	grid-template-columns: 78px 36px minmax(64px, 1fr) 114px;
+	grid-template-columns: 56px 36px minmax(64px, 1fr) 114px;
 	column-gap: 6px;
 }
 html[lang^="en"] .mf-hw-card.is-temp-stack .mf-hw-metric-grid {
