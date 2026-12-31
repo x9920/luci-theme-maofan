@@ -1811,6 +1811,20 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
 	}
+	/* LuCI opens .cbi-dropdown menus with inline left/right:-34px to widen them
+	   beyond the field. On phones .cbi-section has overflow-x:auto, which clips
+	   the overhanging part and cuts off the first characters of option labels.
+	   Keep the menu inside the field and let the section overflow while open. */
+	#maincontent .cbi-dropdown:not(.btn):not(.cbi-button)[open] > ul.dropdown {
+		left: 0 !important;
+		right: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		box-sizing: border-box;
+	}
+	#maincontent .cbi-section:has(.cbi-dropdown[open]) {
+		overflow: visible;
+	}
 	/* Keep CBI table inputs readable on narrow screens (e.g. PassWall subscribe table #68) */
 	.table .td.cbi-value-field {
 		width: auto;

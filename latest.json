@@ -1,11 +1,10 @@
 {
-  "version": "1.3.20",
+  "version": "1.3.21",
   "date": "2026-12-31",
   "notes": [
-    "日志筛选条件重新排版：排除/类型、排除/级别、排除/包含、最大行数各占一行，下拉与输入框整齐对齐",
-    "日志框右侧新增可拖动定位的自定义滚动条（点击轨道跳转、按住拖动定位，替代手机端无法拖动的原生滚动条）",
-    "滚动到顶部 / 滚动到底部按钮继续滚动日志内部；筛选、轮询刷新与条目式显示保持正常"
+    "修复手机端 LuCI 自定义下拉选项框（.cbi-dropdown）展开后首字/选项内容被裁切：菜单改为与选项框等宽、展开时允许卡片纵向溢出",
+    "覆盖防火墙「路由/NAT 卸载」等所有使用自定义下拉框的页面"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.20",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.21",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }
