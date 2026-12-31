@@ -1,11 +1,11 @@
 {
-  "version": "1.3.19",
+  "version": "1.3.20",
   "date": "2026-12-31",
   "notes": [
-    "手机端系统日志/内核日志改为条目式列表（时间 + 级别 + 正文独立成行，换行不再混在一起）",
-    "修复日志页「滚动到顶部 / 滚动到底部」按钮无效：改为滚动日志框内部（原 LuCI 只滚动页面，限高后会失效）",
-    "保留日志自动筛选、轮询刷新与长文本换行"
+    "日志筛选条件重新排版：排除/类型、排除/级别、排除/包含、最大行数各占一行，下拉与输入框整齐对齐",
+    "日志框右侧新增可拖动定位的自定义滚动条（点击轨道跳转、按住拖动定位，替代手机端无法拖动的原生滚动条）",
+    "滚动到顶部 / 滚动到底部按钮继续滚动日志内部；筛选、轮询刷新与条目式显示保持正常"
   ],
-  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.19",
+  "release_url": "https://github.com/x9920/luci-theme-maofan/releases/tag/v1.3.20",
   "install_cmd": "sh -c \"$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh || wget -qO- https://gh-proxy.com/https://raw.githubusercontent.com/x9920/luci-theme-maofan/main/install.sh)\""
 }

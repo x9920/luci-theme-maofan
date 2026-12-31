@@ -2189,20 +2189,105 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	.mf-log-source {
 		display: none !important;
 	}
+	/* Filter rows rebuilt by theme.js (exclude checkbox + label + control) */
+	.mf-log-filters {
+		margin-bottom: 10px !important;
+	}
+	.mf-log-filter-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 8px;
+	}
+	.mf-log-filter-row:last-child {
+		margin-bottom: 0;
+	}
+	.mf-log-filter-row > label {
+		flex: none;
+		margin: 0 !important;
+		white-space: nowrap;
+		font-size: 13px;
+		color: var(--mf-muted);
+	}
+	.mf-log-filter-row > input[type="checkbox"] {
+		flex: none;
+		margin: 0 !important;
+		width: 16px;
+		height: 16px;
+	}
+	.mf-log-filter-row > select,
+	.mf-log-filter-row > input[type="text"],
+	.mf-log-filter-row > input[type="number"] {
+		flex: 1 1 auto;
+		width: auto !important;
+		max-width: 100%;
+		min-width: 0;
+		margin: 0 !important;
+		height: 36px;
+		box-sizing: border-box;
+	}
+	.mf-log-wrap {
+		position: relative;
+	}
 	.mf-log-view {
 		height: 60vh;
 		min-height: 300px;
 		max-height: 70vh;
 		overflow-y: auto;
+		overflow-x: hidden;
 		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
 		border: 1px solid var(--mf-border);
 		border-radius: 12px;
 		background: var(--mf-card-subtle);
-		padding: 4px 10px;
+		padding: 4px 24px 4px 10px;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 		font-size: 11.5px;
 		line-height: 1.45;
 		color: var(--mf-ink);
+	}
+	.mf-log-view::-webkit-scrollbar {
+		width: 0;
+		height: 0;
+		display: none;
+	}
+	.mf-log-rail {
+		position: absolute;
+		top: 6px;
+		right: 0;
+		bottom: 6px;
+		width: 22px;
+		z-index: 3;
+		touch-action: none;
+		cursor: pointer;
+	}
+	.mf-log-rail::before {
+		content: "";
+		position: absolute;
+		left: 9px;
+		top: 0;
+		bottom: 0;
+		width: 4px;
+		border-radius: 2px;
+		background: var(--mf-border);
+		opacity: .75;
+	}
+	.mf-log-thumb {
+		position: absolute;
+		left: 7px;
+		top: 0;
+		width: 8px;
+		min-height: 28px;
+		border-radius: 4px;
+		background: var(--mf-muted);
+		opacity: .8;
+		box-shadow: 0 0 0 3px transparent;
+	}
+	.mf-log-rail.is-dragging .mf-log-thumb,
+	.mf-log-rail:active .mf-log-thumb {
+		background: var(--mf-accent);
+		opacity: 1;
 	}
 	.mf-log-entry {
 		padding: 6px 0;

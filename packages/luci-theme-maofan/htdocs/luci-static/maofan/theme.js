@@ -30,7 +30,7 @@
 	}
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.19';
+	var THEME_VER = '1.3.20';
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');
@@ -422,16 +422,18 @@
 
 	// Status -> Logs on mobile: LuCI renders the whole log inside a huge
 	// <textarea wrap="off"> (unusable on phones). Replace its presentation with
-	// a wrapped, entry-by-entry list and make the page's Scroll to head / tail
-	// buttons scroll that inner list. The original textarea stays in the DOM
-	// (hidden) so LuCI polling and filters continue to update its value.
+	// a wrapped, entry-by-entry list, rebuild the inline filter controls into
+	// tidy rows, add a draggable scroll rail, and make the page's Scroll to
+	// head / tail buttons scroll the inner list. The original textarea stays in
+	// the DOM (hidden) so LuCI polling and filters continue to update its value.
 	(function enhanceStatusLog() {
 		var page = document.body ? document.body.getAttribute('data-page') : '';
 		if (!/^admin-status-logs-(syslog|dmesg)$/.test(page || ''))
 			return;
 		if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches)
 			return;
-		var last = null, view = null, ta = null;
+		var last = null, view = null, wrap = null, rail = null, thumb = null, ta = null;
+
 		function escLog(s) {
 			return String(s).replace(/[&<>"]/g, function(c) {
 				return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
@@ -474,17 +476,138 @@
 			}
 			view.innerHTML = html.join('');
 		}
+		function updateThumb() {
+			if (!view || !rail || !thumb)
+				return;
+			var ch = view.clientHeight, sh = view.scrollHeight, rh = rail.clientHeight;
+			if (sh <= ch + 1 || rh <= 0) {
+				rail.style.display = 'none';
+				return;
+			}
+			rail.style.display = 'block';
+			var th = Math.max(28, Math.round(rh * ch / sh));
+			var maxTop = Math.max(1, rh - th);
+			var maxScroll = Math.max(1, sh - ch);
+			var top = (view.scrollTop / maxScroll) * maxTop;
+			thumb.style.display = 'block';
+			thumb.style.height = th + 'px';
+			thumb.style.transform = 'translateY(' + Math.max(0, Math.min(maxTop, top)) + 'px)';
+		}
+		function buildView() {
+			view = document.createElement('div');
+			view.id = 'mf-log-view';
+			view.className = 'mf-log-view';
+			view.setAttribute('role', 'log');
+			view.setAttribute('tabindex', '0');
+			rail = document.createElement('div');
+			rail.id = 'mf-log-rail';
+			rail.className = 'mf-log-rail';
+			rail.setAttribute('aria-hidden', 'true');
+			thumb = document.createElement('div');
+			thumb.className = 'mf-log-thumb';
+			rail.appendChild(thumb);
+			wrap = document.createElement('div');
+			wrap.id = 'mf-log-wrap';
+			wrap.className = 'mf-log-wrap';
+			wrap.appendChild(view);
+			wrap.appendChild(rail);
+			view.addEventListener('scroll', updateThumb, { passive: true });
+			window.addEventListener('resize', updateThumb);
+			var dragging = false, dragStartY = 0, dragStartTop = 0;
+			rail.addEventListener('pointerdown', function(ev) {
+				if (view.scrollHeight <= view.clientHeight + 1)
+					return;
+				ev.preventDefault();
+				ev.stopPropagation();
+				var ch = view.clientHeight, sh = view.scrollHeight, rh = rail.clientHeight;
+				var th = thumb.offsetHeight || 28;
+				var maxTop = Math.max(1, rh - th);
+				var rect = rail.getBoundingClientRect();
+				var thumbRect = thumb.getBoundingClientRect();
+				if (ev.clientY < thumbRect.top || ev.clientY > thumbRect.bottom) {
+					var ty = Math.max(0, Math.min(maxTop, ev.clientY - rect.top - th / 2));
+					view.scrollTop = (ty / maxTop) * Math.max(0, sh - ch);
+					updateThumb();
+				}
+				dragging = true;
+				dragStartY = ev.clientY;
+				dragStartTop = view.scrollTop;
+				rail.classList.add('is-dragging');
+				if (rail.setPointerCapture) {
+					try { rail.setPointerCapture(ev.pointerId); } catch (e) {}
+				}
+			});
+			rail.addEventListener('pointermove', function(ev) {
+				if (!dragging)
+					return;
+				ev.preventDefault();
+				var ch = view.clientHeight, sh = view.scrollHeight, rh = rail.clientHeight;
+				var th = thumb.offsetHeight || 28;
+				var maxTop = rh - th;
+				if (maxTop <= 0)
+					return;
+				var maxScroll = Math.max(0, sh - ch);
+				var target = dragStartTop + ((ev.clientY - dragStartY) / maxTop) * maxScroll;
+				view.scrollTop = Math.max(0, Math.min(maxScroll, target));
+				updateThumb();
+			});
+			function endDrag(ev) {
+				if (!dragging)
+					return;
+				dragging = false;
+				rail.classList.remove('is-dragging');
+				if (rail.releasePointerCapture) {
+					try { rail.releasePointerCapture(ev.pointerId); } catch (e) {}
+				}
+			}
+			rail.addEventListener('pointerup', endDrag);
+			rail.addEventListener('pointercancel', endDrag);
+		}
+		function wrapFilterRows(container, groups) {
+			container.classList.add('mf-log-filters');
+			groups.forEach(function(group) {
+				var row = document.createElement('div');
+				row.className = 'mf-log-filter-row';
+				group.forEach(function(el) { row.appendChild(el); });
+				container.appendChild(row);
+			});
+		}
+		function setupFilters() {
+			var fac = document.getElementById('logFacilitySelect');
+			if (fac && fac.parentElement && !fac.closest('.mf-log-filters')) {
+				var d = fac.parentElement, rows = [], cur = [];
+				Array.prototype.forEach.call(d.children, function(el) {
+					cur.push(el);
+					if (el.tagName === 'SELECT') { rows.push(cur); cur = []; }
+				});
+				if (cur.length)
+					rows.push(cur);
+				wrapFilterRows(d, rows);
+			}
+			var txt = document.getElementById('logTextFilter');
+			if (txt && txt.parentElement && !txt.closest('.mf-log-filters')) {
+				var d2 = txt.parentElement;
+				var kids = Array.prototype.slice.call(d2.children);
+				var idx = kids.indexOf(txt);
+				var rows2 = [];
+				if (idx >= 0) {
+					rows2.push(kids.slice(0, idx + 1));
+					if (idx + 1 < kids.length)
+						rows2.push(kids.slice(idx + 1));
+				} else {
+					rows2.push(kids);
+				}
+				wrapFilterRows(d2, rows2);
+			}
+		}
 		function syncLog() {
 			ta = document.getElementById('syslog');
 			if (!ta)
 				return;
-			if (!view || !view.isConnected) {
-				view = document.createElement('div');
-				view.id = 'mf-log-view';
-				view.className = 'mf-log-view';
-				view.setAttribute('role', 'log');
-				view.setAttribute('tabindex', '0');
-				ta.parentNode.insertBefore(view, ta);
+			setupFilters();
+			if (!wrap || !wrap.isConnected) {
+				buildView();
+				ta.parentNode.insertBefore(wrap, ta);
 				ta.classList.add('mf-log-source');
 				last = null;
 			}
@@ -492,11 +615,14 @@
 				if (last) {
 					last = '';
 					view.innerHTML = '';
+					updateThumb();
 				}
 				return;
 			}
-			if (ta.value === last)
+			if (ta.value === last) {
+				updateThumb();
 				return;
+			}
 			var firstRender = (last === null);
 			var atBottom = (view.scrollHeight - view.scrollTop - view.clientHeight) < 24;
 			var keep = view.scrollTop;
@@ -506,6 +632,8 @@
 				view.scrollTop = 0;
 			else
 				view.scrollTop = atBottom ? view.scrollHeight : keep;
+			updateThumb();
+			setTimeout(updateThumb, 0);
 		}
 		document.addEventListener('click', function(event) {
 			var btn = event.target && event.target.closest && event.target.closest('#scrollDownButton, #scrollUpButton');
@@ -517,7 +645,9 @@
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			box.scrollTop = (btn.id === 'scrollDownButton') ? box.scrollHeight : 0;
-			if (btn.blur) btn.blur();
+			setTimeout(updateThumb, 0);
+			if (btn.blur)
+				btn.blur();
 		}, true);
 		syncLog();
 		setInterval(syncLog, 700);
