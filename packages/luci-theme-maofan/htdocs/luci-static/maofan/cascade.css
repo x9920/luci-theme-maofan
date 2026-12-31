@@ -1678,6 +1678,12 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 
 /* Mobile Responsive Shell */
 @media (max-width: 800px) {
+	/* bootstrap.css sets body { overflow-y: scroll }, which makes body itself a
+	   scroll container and breaks position: sticky for the header (page scroll
+	   happens on the viewport, not on body). Restore normal viewport scrolling. */
+	body {
+		overflow-y: visible;
+	}
 	body > header {
 		position: sticky;
 		inset: auto;
@@ -1855,8 +1861,13 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 @media (max-width: 640px) {
 	html,
 	body {
-		overflow-x: clip;
 		max-width: 100%;
+	}
+	/* Only clip horizontally on body: overflow on the root element propagates
+	   to the viewport and can also disable sticky on iOS WebKit. */
+	body {
+		overflow-x: clip;
+		overflow-y: visible;
 	}
 	#maincontent.container {
 		max-width: 100%;
